@@ -201,17 +201,42 @@ section[data-tab=scenes] label{margin-top:12px}
 #steps{margin:4px 0 11px}#steps:empty,#savedScenes:empty{display:none}#savedScenes{margin-top:8px}
 #steps button{text-align:left;padding:10px 15px}
 #dialGrid>:last-child:nth-child(odd){grid-column:1/-1}
-#noteBox{margin-top:10px}#quick button{font-weight:500}
-#whisperRow{display:grid;grid-template-columns:1fr 84px;gap:8px;margin-top:8px}
-#whisper{width:100%;min-height:50px;border:1px solid var(--rim);border-radius:17px;background:#170b13;color:var(--cream);font:16px -apple-system,system-ui,sans-serif;padding:0 14px;-webkit-user-select:text;user-select:text}
-#whisper::placeholder{color:#c39aa6}
+#chatBtn{width:auto;padding:8px 20px;border-radius:32px}
+#linkCard{padding:10px 12px;border-radius:18px}
+#links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+#links>div{position:relative}
+#links>div+div:before{content:"";position:absolute;left:calc(-50% + 14px);right:calc(50% + 14px);top:5px;height:2px;border-radius:2px;background:#5b3440}
+#links>.live+.live:before{background:#8fe0b4}
+#links b{display:block;font-size:13px;font-weight:600}
+#links b:before{content:"";display:block;width:12px;height:12px;margin:0 auto 5px;border-radius:50%;border:2px solid #a9727e}
+#links .live b:before{background:#8fe0b4;border-color:#8fe0b4;box-shadow:0 0 10px #8fe0b477}
+#links small{margin-top:1px;font-size:12px}
+#pair{margin:9px 2px 2px;text-align:center}
+#go button:active{transform:scale(.97)}#go #stop:active{background:#ff6a73}
+#test{margin-top:9px;min-height:48px}#links[hidden]+#test{margin-top:0}
+#ask p{margin:10px 2px;color:var(--cream);font-size:16px}#copyInfo{margin-top:4px}
+#chat{padding:12px}
+#msgs{height:150px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px;-webkit-user-select:text;user-select:text}
+.her #msgs{height:clamp(110px,24vh,240px)}
+.msg{align-self:flex-start;max-width:82%;flex:none}.msg.me{align-self:flex-end;text-align:right}
+.msg span{display:inline-block;text-align:left;padding:8px 13px;border-radius:18px 18px 18px 5px;background:#4a2335;font-size:16px;line-height:1.35}
+.msg.me span{border-radius:18px 18px 5px 18px;background:#ffc3ad;color:#320c1b}
+.msg small{margin:2px 6px 0;font-size:11px}
+#chips{display:flex;gap:6px;overflow-x:auto;margin:10px 0 8px;scrollbar-width:none}#chips::-webkit-scrollbar{display:none}
+#chips button{flex:none;width:auto;min-height:48px;padding:6px 15px;font-size:14px;white-space:nowrap}
+#chatForm{display:grid;grid-template-columns:1fr 80px;gap:8px}
+#chatText{width:100%;min-height:50px;border:1px solid var(--rim);border-radius:17px;background:#170b13;color:var(--cream);font:16px -apple-system,system-ui,sans-serif;padding:0 14px;-webkit-user-select:text;user-select:text}
+#chatText::placeholder{color:#c39aa6}
+.far #pad,.far #ink{height:clamp(224px,calc(100svh - 560px),360px)}
+.typing #tabs,.typing #powerBox,.typing #chips,.typing #linkCard,.typing #scopeCard,.typing header{display:none}
+.typing #msgs{height:120px}.typing #bar{padding-bottom:8px}.typing.her #go #stop{min-height:76px;font-size:30px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div id="toast" role="alert" hidden></div>
 <main>
-<header><h1>Velvet</h1><button id="connect">Connect toy</button></header>
+<header><h1>Velvet</h1><button id="chatBtn" aria-expanded="false" hidden>Chat</button><button id="connect">Connect toy</button></header>
 <p id="consent" hidden>When you connect, your partner gets full control of the toy, including how strong it goes. STOP ends it right away, and only you can let them back in.</p>
 <div class="g2" id="home"><button id="beRemote"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9Q12-1 22 9M5 13Q12 6 19 13M8 17Q12 13 16 17M12 20h.1"/></svg>Control from far away</button><button id="solo"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2M10 18h4"/></svg>Use a toy on this phone</button></div>
 <div class="card stack" id="inviteCard" hidden>
@@ -224,6 +249,17 @@ section[data-tab=scenes] label{margin-top:12px}
 </div>
 
 <div id="status" role="status"></div>
+<div class="card" id="linkCard" hidden>
+ <div id="links"><div id="lYou"><b>You</b><small></small></div><div id="lPartner"><b>Partner</b><small></small></div><div id="lToy"><b>Toy</b><small></small></div></div>
+ <p id="pair" hidden></p>
+ <button id="test">Send a test buzz</button>
+ <div id="ask" role="status" hidden><p id="askQ"></p><div class="g2" id="askBtns"><button id="feltYes">Yes</button><button id="feltNo">No, nothing</button></div><button id="copyInfo" hidden>Copy details</button></div>
+</div>
+<div class="card" id="chat" hidden>
+ <div id="msgs" role="log" aria-label="Chat"><p id="noMsgs">Chat with your partner here. Messages aren’t saved.</p></div>
+ <div id="chips"></div>
+ <form id="chatForm"><input type="text" id="chatText" maxlength="300" placeholder="Message" aria-label="Message" autocomplete="off" enterkeyhint="send"><button>Send</button></form>
+</div>
 <div class="card" id="scopeCard"><span>Intensity</span><canvas id="scope" aria-label="Live intensity"></canvas></div>
 
 <details class="card" id="herCard" hidden><summary>Options</summary>
@@ -289,10 +325,6 @@ section[data-tab=scenes] label{margin-top:12px}
  <div class="card" id="dials"><h2>Fine tuning</h2><div class="g2" style="column-gap:16px" id="dialGrid"></div></div>
  <div class="card" id="extras">
   <label for="timer">Stop after <output id="timerO"></output></label><input type="range" id="timer" min="0" max="60" value="0">
-  <div id="noteBox" hidden><h2>Message your partner’s screen</h2>
-   <div class="g2" id="quick"><button>Stay still</button><button>Breathe</button><button>Tell me when you’re close</button><button>Good</button></div>
-   <div id="whisperRow"><input type="text" id="whisper" maxlength="80" placeholder="Write your own" aria-label="Message" autocomplete="off"><button id="sendWhisper">Send</button></div>
-   <p id="whisperMsg" role="status"></p></div>
  </div>
 </div>
 
@@ -331,14 +363,22 @@ function say(t,warn=false){$('status').textContent=t;$('status').classList.toggl
 let toastT=0;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,2200)}
 
 /* ---------- Bluetooth: one write at a time, always the newest value ---------- */
+/* Ways to send, tried in turn by the test buzz: [wait for a reply, use all four channels] */
+const WAYS=[[false,false],[true,false],[false,true],[true,true]];
+let way=0,wrote=0,wroteAt=0,lastErr='',info='',felt=false,zeros=0,testing=0,tries=0,way0=0;
+function write(c,data){
+  const pr=c.properties||{},ack=WAYS[way][0]||(way===0&&pr.write&&!pr.writeWithoutResponse);
+  const f=ack?c.writeValueWithResponse||c.writeValue||c.writeValueWithoutResponse:c.writeValueWithoutResponse||c.writeValue||c.writeValueWithResponse;
+  let t;return Promise.race([f.call(c,data),new Promise((_,no)=>{t=setTimeout(()=>no(new Error('no answer to a write')),1000)})]).finally(()=>clearTimeout(t));
+}
 async function pump(){
   if(writing)return;writing=true;
   while(tx&&sent!==wanted){
-    const v=wanted,c=tx,data=new Uint8Array([0xa0,0x03,v,0,0,0,0xaa]);
-    try{
-      if(c.properties&&c.properties.writeWithoutResponse&&c.writeValueWithoutResponse)await c.writeValueWithoutResponse(data);else await c.writeValue(data);
-      sent=v;fails=0;
-    }catch(e){
+    const v=wanted,c=tx,a=WAYS[way][1]?v:0,data=new Uint8Array([0xa0,0x03,v,a,a,a,0xaa]);
+    try{await write(c,data);sent=v;fails=0;wrote++;wroteAt=performance.now()}
+    catch(e){
+      lastErr=e.message||e.name;
+      if(testing&&way!==way0&&fails>=2){way=way0;fails=0;continue}      // this way isn't supported, so don't drop the toy over it
       if(++fails>=8){writing=false;lost();return}
       await new Promise(r=>setTimeout(r,80));
     }
@@ -348,13 +388,15 @@ async function pump(){
 function set(v){wanted=Math.round(clamp(v,0,S.cap/100)*255);pump()}
 const READY='Close JoyHub, turn the toy on, then tap Connect.';
 function lost(){
+  clearTimeout(testing);testing=0;felt=false;$('ask').hidden=true;
   running=false;out=0;tx=null;sent=-1;wanted=0;unlock();if(!full)allowed=false;refresh();
   say('Toy disconnected. If it is still running, use its own button. Reconnecting…',true);relink();
 }
 /* The first thing sent on any connection is "off". */
 async function open(d){
   const g=await d.gatt.connect(),s=await g.getPrimaryService(SERVICE),c=await s.getCharacteristic(TX);
-  running=false;tx=c;sent=-1;wanted=0;fails=0;await pump();
+  const pr=c.properties||{};info=(d.name||'toy')+', supports: '+(['write','writeWithoutResponse','notify','read'].filter(k=>pr[k]).join(' ')||'not reported');
+  way=clamp(Math.round(+store.get('way')||0),0,3);running=false;tx=c;sent=-1;wanted=0;fails=0;tries=0;felt=false;await pump();
   if(tx){say(role==='host'?hostText():'Toy connected.');refresh()}
 }
 let linking=false;
@@ -436,10 +478,10 @@ function step(dt){
   return out;
 }
 let lock=null;function unlock(){if(lock){lock.release().catch(()=>{});lock=null}}
-function start(){T=pa=pb=tp=env=out=round=burn=lp=surT=0;gate=1;seg=5;sur=null;running=true;last=performance.now();
+function start(){clearTimeout(testing);testing=0;$('ask').hidden=true;T=pa=pb=tp=env=out=round=burn=lp=surT=0;gate=1;seg=5;sur=null;running=true;last=performance.now();
   say(role==='host'?'Partner is controlling the toy.':tx?'Running':'Preview only. No toy connected.');refresh();
   if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{lock=l;if(!running)unlock()}).catch(()=>{})}
-function halt(){running=false;out=0;sent=-1;set(0);unlock();say(role==='host'?hostText():tx?'Stopped':'Stopped. No toy connected.');refresh()}
+function halt(){clearTimeout(testing);testing=0;zeros=3;running=false;out=0;sent=-1;set(0);unlock();say(role==='host'?hostText():tx?'Stopped':'Stopped. No toy connected.');refresh()}
 
 /* ---------- Long distance: phone to phone, encrypted by WebRTC ---------- */
 let role='local',peer=null,conn=null,allowed=false,full=true,ownCap=40,heard=0,far=null,capTouched=0;
@@ -453,7 +495,7 @@ function tell(m){if(conn&&conn.open)conn.send(m)}
 function makeCode(){const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let o='';while(o.length<12){const b=crypto.getRandomValues(new Uint8Array(1))[0];if(b<a.length*8)o+=a[b%a.length]}return o}
 function newPeer(id){return id?new Peer(id,window.PEER_OPTS||{}):new Peer(window.PEER_OPTS||{})}
 function setAllowed(v){allowed=v;refresh()}
-function setCap(v){S.cap=clamp(+v||0,0,100);$('cap').value=S.cap;$('capO').textContent=Math.round(S.cap)+'%';if(running&&role!=='remote'){out=Math.min(out,S.cap/100);set(out)}}
+function setCap(v){if(testing&&v<S.cap)halt();S.cap=clamp(+v||0,0,100);$('cap').value=S.cap;$('capO').textContent=Math.round(S.cap)+'%';if(running&&role!=='remote'){out=Math.min(out,S.cap/100);set(out)}}
 const hostText=()=>!tx?READY:!allowed?'Stopped. Your partner can’t control the toy.':!(conn&&conn.open)?'Toy connected. Waiting for your partner.':'Your partner has control. Keep this page open.';
 function apply(s){
   if(!s||typeof s!=='object')return;
@@ -476,16 +518,19 @@ function hostPeer(){
     n.on('open',()=>{
       if(conn&&conn.open&&performance.now()-heard<3000){n.close();return}
       const old=conn;conn=n;if(old)old.close();
-      heard=performance.now();if(running)halt();if(!full)allowed=false;say(hostText());refresh();
+      heard=performance.now();if(running||testing)halt();if(!full)allowed=false;say(hostText());refresh();
     });
-    const gone=()=>{if(conn!==n)return;conn=null;if(!full)allowed=false;if(running)halt();say(tx?'Your partner left. Waiting for them to come back.':hostText());refresh();if(p.disconnected)again()};
+    const gone=()=>{if(conn!==n)return;conn=null;if(!full)allowed=false;if(running||testing)halt();say(tx?'Your partner left. Waiting for them to come back.':hostText());refresh();if(p.disconnected)again()};
     n.on('close',gone);n.on('error',gone);
     n.on('data',m=>{
       if(conn!==n||!m||typeof m!=='object')return;
       heard=performance.now();
-      if(m.t==='stop'){if(running)halt();return}
+      if(m.t==='stop'){if(running||testing)halt();return}
+      if(m.t==='ping'){if(Number.isFinite(m.n))tell({t:'pong',n:m.n});return}
+      if(m.t==='chat'||m.t==='got'){chatIn(m);return}      // chat works even while control is off
       if(!allowed)return;
-      if(m.t==='set')apply(m.s);
+      if(m.t==='test'){tries=0;way0=way;test()}
+      else if(m.t==='set')apply(m.s);
       else if(m.t==='cap'&&full&&Number.isFinite(m.v))setCap(m.v);
       else if(m.t==='note'&&typeof m.x==='string')toast(m.x.slice(0,80));
       else if(m.t==='start'&&tx){apply(m.s);start()}
@@ -495,7 +540,7 @@ function hostPeer(){
 $('full').onclick=()=>{full=!full;if(!full)setCap(Math.min(S.cap,ownCap));refresh()};
 [...$('react').children].forEach((b,i)=>b.onclick=()=>{tell({t:'say',i});b.classList.add('on');setTimeout(()=>b.classList.remove('on'),600)});
 function beRemote(c){
-  role='remote';if(running)halt();code=c||makeCode();store.set('role','me');store.set('code',code);
+  role='remote';if(running||testing)halt();code=c||makeCode();store.set('role','me');store.set('code',code);
   try{history.replaceState(null,'','#me='+code)}catch(e){}
   $('inviteCard').hidden=false;$('capL').textContent='Partner’s maximum';
   say('Waiting for your partner to open their link…');refresh();seek();
@@ -505,14 +550,14 @@ function seek(){
   const my=++seekId;if(peer)peer.destroy();conn=null;far=null;refresh();
   const p=peer=newPeer();let timer=0;
   const again=ms=>{if(my!==seekId)return;seekId++;setTimeout(()=>{if(role==='remote')seek()},ms)};
-  timer=setTimeout(()=>{if(!(conn&&conn.open))again(0)},15000);
+  timer=setTimeout(()=>{if(!(conn&&conn.open)){if(conn)say('Found the service, but the phones can’t reach each other yet. Put both on Wi-Fi if this stays.',true);again(0)}},15000);
   p.on('error',e=>{if(conn&&conn.open)return;clearTimeout(timer);
     if(e.type!=='peer-unavailable')say('Having trouble reaching the internet service. Still trying…',true);else say('Waiting for your partner to open their link…');again(3000)});
   p.on('open',()=>{
     if(my!==seekId||conn)return;
     const n=conn=p.connect('ctl-'+code,{reliable:true});
     n.on('open',()=>{clearTimeout(timer);heard=performance.now();$('inviteCard').hidden=true;say('Partner found.')});
-    n.on('data',m=>{if(!m)return;heard=performance.now();if(m.t==='state'){far=m;showFar()}else if(m.t==='say'&&REACT[m.i])toast('Partner: '+REACT[m.i])});
+    n.on('data',m=>{if(!m)return;heard=performance.now();if(m.t==='state'){far=m;showFar()}else if(m.t==='pong'){if(Number.isFinite(m.n))ping=Math.round(performance.now()-m.n)}else if(m.t==='chat'||m.t==='got')chatIn(m);else if(m.t==='say'&&REACT[m.i])toast('Partner: '+REACT[m.i])});
     n.on('close',()=>{if(my!==seekId)return;far=null;endGame();$('inviteCard').hidden=false;say('Partner disconnected. Looking for them again…',true);refresh();again(1500)});
   });
 }
@@ -536,13 +581,15 @@ setInterval(()=>{
   const quiet=performance.now()-heard;
   if(role==='remote'&&conn&&conn.open){
     if(!document.hidden)tell({t:'set',s:settings()});
+    tell({t:'ping',n:performance.now()});
     if(quiet>3000)say('Connection lost. Their phone stops the toy by itself. Trying again…',true);
     if(quiet>9000)seek();
   }
   if(role==='host'){
-    tell({t:'state',cap:S.cap,out,running,allowed,full,toy:!!tx});
+    tell({t:'state',cap:S.cap,out,running,allowed,full,toy:!!tx,testing:!!testing,felt,ask:!$('ask').hidden,wrote});
     if(running&&allowed&&quiet>3000){halt();say('Partner’s connection dropped, so the toy was stopped.',true)}
   }
+  showLink();
 },300);
 
 /* ---------- Controls ---------- */
@@ -559,9 +606,25 @@ function live(level,buzz){
 }
 function stopAll(){endGame();inputsOff();if(role==='remote')tell({t:'stop'});else{if(role==='host')setAllowed(false);halt()}}
 $('stop').addEventListener('pointerdown',stopAll);$('stop').onclick=stopAll;
-$('start').onclick=()=>{if(role==='remote')tell({t:'start',s:settings()});else start()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(role==='remote'){endGame();inputsOff();tell({t:'stop'})}else if(running)halt()}});
-addEventListener('pagehide',()=>{if(role==='remote')tell({t:'stop'});else if(running)halt()});
+/* Start and STOP always answer on screen */
+let asked='',askedAt=0;
+const blocked=()=>!(conn&&conn.open&&far)?'Not linked to your partner yet.':!far.toy?'Their toy isn’t connected yet.':!far.allowed?'Your partner pressed STOP. Only they can let you back in.':'';
+function answer(k){asked=k;askedAt=performance.now()}
+function checkAnswer(){
+  if(!asked)return;const age=performance.now()-askedAt,fresh=heard-askedAt>400;
+  if(far&&fresh&&asked==='start'&&far.running){asked='';toast('Running on their toy')}
+  else if(far&&fresh&&asked==='stop'&&!far.running){asked='';toast('Stopped')}
+  else if(age>3000){toast(asked==='stop'?'No answer. Their phone stops the toy by itself when it loses you.':'Their phone didn’t start. Try again.');asked=''}
+}
+$('start').onclick=()=>{
+  if(role==='remote'){const b=blocked();if(b){toast(b);return}toast('Starting…');answer('start');tell({t:'start',s:settings()})}
+  else{start();toast(tx?'Running':'Preview only. No toy connected.')}};
+$('stop').addEventListener('click',()=>{
+  if(role!=='remote')toast('Stopped');
+  else if(!(conn&&conn.open))toast('Not linked, so nothing is running from here.');
+  else answer('stop')});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(role==='remote'){endGame();inputsOff();tell({t:'stop'})}else if(running||testing)halt()}});
+addEventListener('pagehide',()=>{if(role==='remote')tell({t:'stop'});else if(running||testing)halt()});
 
 function grid(id,items,fn){for(const k in items){const b=document.createElement('button'),v=items[k];b.dataset.v=k;b.textContent=Array.isArray(v)?v[0]:v;
   if(Array.isArray(v)){const s=document.createElement('small');s.textContent=v[1];b.append(s)}b.onclick=()=>fn(k);$(id).append(b)}}
@@ -576,6 +639,7 @@ for(const k of['power','loopSec',...Object.keys(DIALS)])$(k).oninput=()=>change(
 $('cap').oninput=()=>{capTouched=performance.now();setCap($('cap').value);if(role==='remote')tell({t:'cap',v:S.cap});else ownCap=S.cap};
 function openTab(k){
   if(k!==tab){inputsOff();if(k!=='voice'&&k!=='games'&&k!=='scenes')endGame();if(S.mode==='live'&&k!=='voice')live(0,0)}
+  if(k!==tab)document.querySelector('main').scrollTop=0;
   tab=k;refresh();drawInk();
 }
 function showSettings(){
@@ -688,7 +752,7 @@ const GAMES={
 for(const b of document.querySelectorAll('[data-g]'))b.onclick=()=>play(GAMES[b.dataset.g]());
 
 /* ---------- Direct, Rhythm, Scenes, timer and messages ---------- */
-const quit=()=>{if(role==='remote')tell({t:'stop'});else if(running)halt()};
+const quit=()=>{if(role==='remote')tell({t:'stop'});else if(running||testing)halt()};
 let ramp=0,held=null;
 function showDirect(){const L=S.mode==='live';$('level').value=L?S.level:0;$('levelO').textContent=L?Math.round(S.level)+'%':'Off';$('buzz').value=S.buzz;$('buzzO').textContent=S.buzz>5?Math.round(S.buzz)+'%':'Smooth'}
 function rampOff(){clearInterval(ramp);ramp=0;$('build').classList.remove('on');$('fade').classList.remove('on')}
@@ -747,11 +811,66 @@ const showTimer=()=>$('timerO').textContent=left<=0?'Off':left>=60?Math.ceil(lef
 $('timer').oninput=()=>{left=$('timer').value*60;showTimer()};
 setInterval(()=>{if(left>0&&role!=='host'&&isOn()){left--;showTimer();if(left<=0){$('timer').value=0;stopAll();toast('Timer finished')}}},1000);
 
-/* Messages to the partner's screen */
-function whisper(x){x=x.trim().slice(0,80);if(!x)return;if(!(conn&&conn.open&&far&&far.allowed)){toast('Your partner isn’t connected.');return}tell({t:'note',x});$('whisper').value='';$('whisperMsg').textContent='Sent: '+x}
-$('sendWhisper').onclick=()=>whisper($('whisper').value);
-$('whisper').onkeydown=e=>{if(e.key==='Enter'){whisper($('whisper').value);$('whisper').blur()}};
-for(const b of $('quick').children)b.onclick=()=>whisper(b.textContent);
+/* Test buzz: a short buzz sent from the phone next to the toy, then a question */
+function test(){
+  if(!tx||testing)return;if(running)halt();
+  if(S.cap<5){say('Raise the maximum first.',true);return}
+  $('ask').hidden=true;zeros=0;sent=-1;say('Test buzz: the toy should buzz now.');set(Math.min(.6,S.cap/100));
+  testing=setTimeout(()=>{halt();$('askQ').textContent='Did the toy buzz?';$('ask').hidden=false;$('askBtns').hidden=false;$('copyInfo').hidden=true},1500);showLink();
+}
+const details=()=>info+'. Method '+(way+1)+' of 4. Commands sent: '+wrote+'. Last problem: '+(lastErr||'none')+'. '+navigator.userAgent;
+$('test').onclick=()=>{if(role==='remote')tell({t:'test'});else{tries=0;way0=way;test()}};
+$('feltYes').onclick=()=>{felt=true;store.set('way',way);$('ask').hidden=true;say('Toy confirmed. '+(role==='host'?hostText():''));showLink()};
+$('feltNo').onclick=()=>{
+  felt=false;way=(way0+ ++tries)%4;
+  if(tries<4){test();return}
+  tries=0;store.set('way',0);way=0;$('askQ').textContent='None of the four ways worked. Turn the toy off and on, then connect again. If it still fails, copy the details.';$('askBtns').hidden=true;$('copyInfo').hidden=false};
+$('copyInfo').onclick=async()=>{try{await navigator.clipboard.writeText(details());$('copyInfo').textContent='Copied'}catch(e){$('askQ').textContent=details()}};
+
+/* Who is connected to whom */
+let ping=0;
+function pill(id,on,text){const e=$(id);e.classList.toggle('live',!!on);e.lastElementChild.textContent=text}
+function showLink(){
+  const far1=role==='remote',up=!!(conn&&conn.open)&&performance.now()-heard<3000,f=far1?(up&&far)||{}:{toy:!!tx,running,testing:!!testing,out,felt,allowed};
+  $('linkCard').hidden=role==='local'?!tx:!far1&&!navigator.bluetooth;$('links').hidden=role==='local';
+  pill('lYou',!!(peer&&peer.open)||up,peer&&peer.open||up?'Online':'Connecting…');
+  pill('lPartner',up,!up?'Not here yet':far1?(ping?ping+' ms away':'Linked'):allowed?'Has control':'Linked');
+  pill('lToy',f.toy,!f.toy?(far1&&!up?'Unknown':'Not connected'):f.testing?'Testing':f.running?'Now at '+Math.round((+f.out||0)*100)+'%':f.felt?'Confirmed':'Connected');
+  $('test').hidden=far1?!(far&&up&&far.toy&&far.allowed&&!far.running):!tx||running;
+  $('pair').hidden=role==='local'||up;$('pair').textContent='Not linked yet. Your link ends in '+code.slice(-4)+'. Your partner’s screen must show the same four characters.'+(far1?' If it doesn’t, send the link again.':' If it doesn’t, ask them to send the link again.');
+  $('start').classList.toggle('on',isOn());checkAnswer();
+  $('test').disabled=!!f.testing;$('test').textContent=f.testing?'Buzzing…':far1&&f.ask?'Waiting for your partner’s answer':'Send a test buzz';
+}
+
+/* Chat: stays on the two phones, nothing is saved */
+const CHIPS={remote:['Good','Stay still','Breathe','Tell me when you’re close'],host:['More','Softer','Don’t stop','I’m close']};
+let chatN=0,unread=0,chatOpen=false,chipsFor='';
+function bubble(x,me){const d=document.createElement('div'),s=document.createElement('span');d.className=me?'msg me':'msg';s.textContent=x;d.append(s);
+  const m=$('msgs');if($('noMsgs'))$('noMsgs').remove();m.append(d);while(m.children.length>100)m.firstChild.remove();m.scrollTop=m.scrollHeight;return d}
+function chatIn(m){
+  if(m.t==='got'){const d=document.querySelector('.msg[data-n="'+(+m.n)+'"]');if(d)d.lastElementChild.textContent='Delivered';return}
+  if(typeof m.x!=='string'||!m.x.trim())return;
+  const x=m.x.slice(0,300);bubble(x,false);tell({t:'got',n:+m.n||0});
+  if(role==='remote'&&!chatOpen){unread++;toast(x.length>80?x.slice(0,80)+'…':x);showChat()}
+}
+function sendChat(x){
+  x=x.trim().slice(0,300);if(!x)return false;
+  if(!(conn&&conn.open)){toast('Your partner isn’t connected yet.');return false}
+  const d=bubble(x,true),s=document.createElement('small');d.dataset.n=++chatN;s.textContent='Sending';d.append(s);$('msgs').scrollTop=$('msgs').scrollHeight;tell({t:'chat',x,n:chatN});return true;
+}
+function showChat(){
+  $('chatBtn').hidden=role!=='remote';$('chat').hidden=role==='remote'?!chatOpen:role!=='host'||!navigator.bluetooth;
+  $('chatBtn').textContent=chatOpen?'Close chat':unread?'Chat ('+unread+')':'Chat';$('chatBtn').classList.toggle('on',!chatOpen&&unread>0);$('chatBtn').setAttribute('aria-expanded',chatOpen);
+  if(chipsFor!==role&&CHIPS[role]){chipsFor=role;$('chips').textContent='';for(const x of CHIPS[role]){const b=document.createElement('button');b.type='button';b.textContent=x;b.onclick=()=>sendChat(x);$('chips').append(b)}}
+}
+$('chatBtn').onclick=()=>{chatOpen=!chatOpen;unread=0;showChat();if(chatOpen){document.querySelector('main').scrollTop=0;$('msgs').scrollTop=$('msgs').scrollHeight}};
+$('chatForm').onsubmit=e=>{e.preventDefault();if(sendChat($('chatText').value))$('chatText').value=''};
+/* Keep STOP above the on-screen keyboard */
+const vv=window.visualViewport;
+function fitView(){const b=document.body,up=!!vv&&document.activeElement===$('chatText')&&vv.height<innerHeight-100;
+  b.classList.toggle('typing',up);b.style.height=up?vv.height+'px':'';b.style.top=up?vv.offsetTop+'px':'';if(up){$('chatForm').scrollIntoView({block:'end'});$('msgs').scrollTop=$('msgs').scrollHeight}}
+if(vv){vv.addEventListener('resize',fitView);vv.addEventListener('scroll',fitView)}
+$('chatText').onfocus=$('chatText').onblur=()=>setTimeout(fitView,60);
 showScene();showDirect();showTimer();tapText();
 
 /* ---------- Screen ---------- */
@@ -768,7 +887,7 @@ function refresh(){
   for(const x of $('tabs').children){x.classList.toggle('on',x.dataset.v===tab);x.setAttribute('aria-pressed',x.dataset.v===tab)}
   for(const x of document.querySelectorAll('[data-tab]'))x.hidden=x.dataset.tab!==tab;
   $('dials').hidden=!['patterns','mix','tease','voice'].includes(tab);
-  $('noteBox').hidden=role!=='remote';showDirect();
+  document.body.classList.toggle('far',role==='remote');showDirect();showChat();showLink();
   if(role==='remote'&&!far)$('cap').disabled=true;
   if(!h)drawPad();
 }
@@ -783,7 +902,8 @@ setInterval(()=>{
   const now=performance.now(),dt=Math.min(.25,(now-last)/1000);last=now;
   if(soundOn)readSound();if(moveKind){if(moveKind==='shake')mv*=.94;live(mv<.04?0:Math.round(mv*100),0)}
   if(rec&&now-recT>155){recT=now;rec.push(S.mode==='live'?S.level:0);if(rec.length>=185)$('rec').click()}
-  if(running)set(step(dt));
+  if(running){if(now-wroteAt>1000&&!writing)sent=-1;set(step(dt))}        // repeat now and then in case one was dropped
+  else if(zeros>0&&tx&&!testing&&!writing){zeros--;sent=-1;set(0)}         // say "off" more than once
   hist.push(role==='remote'?(far&&far.running?+far.out||0:0):running?out:0);hist.shift();draw();
 },80);
 addEventListener('resize',()=>{drawPad();drawInk()});
