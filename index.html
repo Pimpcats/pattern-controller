@@ -222,8 +222,8 @@ section[data-tab=scenes] label{margin-top:12px}
 .msg span{display:inline-block;text-align:left;padding:8px 13px;border-radius:18px 18px 18px 5px;background:#4a2335;font-size:16px;line-height:1.35}
 .msg.me span{border-radius:18px 18px 5px 18px;background:#ffc3ad;color:#320c1b}
 .msg small{margin:2px 6px 0;font-size:11px}
-#chips{display:flex;gap:6px;overflow-x:auto;margin:10px 0 8px;scrollbar-width:none}#chips::-webkit-scrollbar{display:none}
-#chips button{flex:none;width:auto;min-height:48px;padding:6px 15px;font-size:14px;white-space:nowrap}
+#chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}
+#chips button{flex:1 1 auto;width:auto;min-height:48px;padding:6px 10px;font-size:14px;white-space:nowrap}
 #chatForm{display:grid;grid-template-columns:1fr 80px;gap:8px}
 #chatText{width:100%;min-height:50px;border:1px solid var(--rim);border-radius:17px;background:#170b13;color:var(--cream);font:16px -apple-system,system-ui,sans-serif;padding:0 14px;-webkit-user-select:text;user-select:text}
 #chatText::placeholder{color:#c39aa6}
@@ -240,7 +240,16 @@ section[data-tab=scenes] label{margin-top:12px}
 @keyframes arrive{0%,45%{background:#a13a55;border-color:#ffd3aa}}
 @media(prefers-reduced-motion:reduce){#feed.new{animation:none;border-color:#ffd3aa}}
 .far #tabs{--cols:6}.far #tabs button{font-size:11px;letter-spacing:-.2px}
-.typing #feed{display:none}
+.typing #feed,.chatting #feed,.chatting #linkCard.mini{display:none}
+#linkCard.mini{padding:9px 12px}#links{cursor:pointer}
+.mini #links b{display:flex;align-items:center;justify-content:center;gap:6px}.mini #links b:before{margin:0;flex:none}
+.mini #links>div+div:before{display:none}
+.calm #status:not(.warn){display:none}
+@media(max-height:520px){body{max-width:800px}.far #feed{display:none}.far #tabs{--cols:12}#go button{min-height:52px}#bar{padding-bottom:6px}.her #go #stop{min-height:96px}}
+.her main{display:flex;flex-direction:column}.her main>*{flex:none}
+.her #chat{flex:1 0 auto;display:flex;flex-direction:column;min-height:210px}
+.her #msgs{flex:1 1 0;height:auto;min-height:50px}
+@media(max-height:760px){.her #scopeCard{display:none}}
 @media(max-height:740px){.far #scopeCard{display:none}}
 [hidden]{display:none!important}
 </style>
@@ -364,7 +373,7 @@ const $=id=>document.getElementById(id);
 const SERVICE='0000ffa0-0000-1000-8000-00805f9b34fb', TX='0000ffa1-0000-1000-8000-00805f9b34fb';
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const PRESETS={wave:'Slow wave',heart:'Heartbeat',flutter:'Flutter',stairs:'Staircase',tide:'Tide',purr:'Purr',gallop:'Gallop',coaster:'Coaster',fire:'Fireworks',thunder:'Thunder',quake:'Earthquake',morse:'Secret code',breath:'Breathe',bounce:'Bounce',siren:'Siren',drum:'Drumroll',stutter:'Stutter',swell:'Double swell'};
-const TEASES={climb:['Climb','A little higher each round'],edge:['Edge','Builds to the top, then nothing'],almost:['Almost','Drops at a random moment'],burn:['Slow burn','Builds for ten minutes'],lights:['Red light, green light','Random stops and starts'],surprise:['Surprise','Changes by itself']};
+const TEASES={climb:['Climb','A little higher each round'],edge:['Edge','Builds to the top, then nothing'],almost:['Almost','Drops at a random moment'],burn:['Slow burn','A long, slow build'],lights:['Red light, green light','Random stops and starts'],surprise:['Surprise','Changes by itself']};
 const SA={wave:'Wave',build:'Build',pulse:'Pulse',steady:'Steady'},SB={none:'None',wave:'Ripple',pulse:'Pulse',beat:'Heart'};
 const TABS={direct:'Direct',touch:'Touch',patterns:'Patterns',mix:'Mix',tease:'Tease',draw:'Draw',rhythm:'Rhythm',scenes:'Scenes',sound:'Sound',motion:'Motion',voice:'Voice',games:'Games'};
 const DIALS={speed:'Speed',depth:'Depth',sharp:'Sharpness',rand:'Randomness',floor:'Never below'};
@@ -388,9 +397,9 @@ async function pump(){
   if(writing)return;writing=true;
   while(tx&&sent!==wanted){
     const v=wanted,c=tx,a=WAYS[way][1]?v:0,data=new Uint8Array([0xa0,0x03,v,a,a,a,0xaa]);
-    try{await write(c,data);sent=v;fails=0;wrote++;wroteAt=performance.now()}
+    try{await write(c,data);if(c!==tx)continue;sent=v;fails=0;wrote++;wroteAt=performance.now()}
     catch(e){
-      lastErr=e.message||e.name;
+      if(c!==tx)continue;lastErr=e.message||e.name;
       if(testing&&way!==way0&&fails>=2){way=way0;fails=0;continue}      // this way isn't supported, so don't drop the toy over it
       if(++fails>=8){writing=false;lost();return}
       await new Promise(r=>setTimeout(r,80));
@@ -398,7 +407,7 @@ async function pump(){
   }
   writing=false;
 }
-function set(v){wanted=Math.round(clamp(v,0,S.cap/100)*255);pump()}
+function set(v){wanted=Math.min(Math.round(clamp(v,0,S.cap/100)*255),Math.floor(S.cap*255/100));pump()}
 const READY='Close JoyHub, turn the toy on, then tap Connect.';
 function lost(){
   clearTimeout(testing);testing=0;felt=false;$('ask').hidden=true;
@@ -412,23 +421,24 @@ async function open(d){
   way=clamp(Math.round(+store.get('way')||0),0,3);running=false;tx=c;sent=-1;wanted=0;fails=0;tries=0;felt=false;await pump();
   if(tx){say(role==='host'?hostText():'Toy connected.');refresh()}
 }
-let linking=false;
+let linking=false,busy=false,stops=0;
 async function relink(){
   if(linking)return;linking=true;
-  for(let i=0;i<100&&device&&!tx;i++){await new Promise(r=>setTimeout(r,3000));if(tx||document.hidden)continue;try{await open(device)}catch(e){}}
+  for(let i=0;i<100&&device&&!tx;i++){await new Promise(r=>setTimeout(r,3000));if(tx||document.hidden||busy)continue;try{await open(device)}catch(e){}}
   linking=false;
 }
 $('connect').onclick=async()=>{
   if(role==='host'&&tx){setAllowed(true);say(hostText());return}
   if(tx){halt();return}
   if(!navigator.bluetooth){say('This browser has no Bluetooth support. On iPhone, open this page in the Bluefy app.',true);return}
+  const s0=stops;
   try{
     say('Looking for the toy…');
     const d=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'J-'}],optionalServices:[SERVICE]});
     if(device!==d){d.addEventListener('gattserverdisconnected',()=>{if(device===d)lost()});device=d}
-    if(role==='host')allowed=true;
-    await open(d);
-  }catch(e){tx=null;refresh();say(e.name==='NotFoundError'?'No toy selected. Close the JoyHub app and try again.':'Could not connect: '+e.message,true)}
+    busy=true;await open(d);busy=false;
+    if(role==='host'&&tx&&s0===stops){allowed=true;say(hostText());refresh()}   // access only once the toy is really connected, and not if STOP came first
+  }catch(e){busy=false;tx=null;refresh();say(e.name==='NotFoundError'?'No toy selected. Close the JoyHub app and try again.':'Could not connect: '+e.message,true)}
 };
 
 /* ---------- Pattern engine (runs on the phone with the toy) ---------- */
@@ -541,8 +551,8 @@ function hostPeer(){
       if(m.t==='stop'){if(running||testing)halt();return}
       if(m.t==='ping'){if(Number.isFinite(m.n))tell({t:'pong',n:m.n});return}
       if(m.t==='chat'||m.t==='got'){chatIn(m);return}      // chat works even while control is off
-      if(!allowed)return;
-      if(m.t==='test'){tries=0;way0=way;test()}
+      if(!allowed||document.hidden)return;           // a hidden or locked page never starts the toy
+      if(m.t==='test'){if(testing||!$('ask').hidden)return;tries=0;way0=way;test()}
       else if(m.t==='set')apply(m.s);
       else if(m.t==='cap'&&full&&Number.isFinite(m.v))setCap(m.v);
       else if(m.t==='note'&&typeof m.x==='string')toast(m.x.slice(0,80));
@@ -570,14 +580,16 @@ function seek(){
     if(my!==seekId||conn)return;
     const n=conn=p.connect('ctl-'+code,{reliable:true});
     n.on('open',()=>{clearTimeout(timer);heard=performance.now();$('inviteCard').hidden=true;say('Partner found.')});
-    n.on('data',m=>{if(!m)return;heard=performance.now();if(m.t==='state'){far=m;showFar()}else if(m.t==='pong'){if(Number.isFinite(m.n))ping=Math.round(performance.now()-m.n)}else if(m.t==='chat'||m.t==='got')chatIn(m);else if(m.t==='say'&&REACT[m.i])feed(REACT[m.i])});
+    n.on('data',m=>{if(!m)return;heard=performance.now();if(m.t==='state'){far={cap:clamp(+m.cap||0,0,100),out:clamp(+m.out||0),running:m.running===true,allowed:m.allowed===true,full:m.full===true,toy:m.toy===true,testing:m.testing===true,felt:m.felt===true,ask:m.ask===true};showFar()}else if(m.t==='pong'){if(Number.isFinite(m.n))ping=Math.round(performance.now()-m.n)}else if(m.t==='chat'||m.t==='got')chatIn(m);else if(m.t==='say'&&REACT[m.i])feed(REACT[m.i])});
     n.on('close',()=>{if(my!==seekId)return;far=null;endGame();$('inviteCard').hidden=false;say('Partner disconnected. Looking for them again…',true);refresh();again(1500)});
   });
 }
+let hadToy=false;
 function showFar(){
   if(performance.now()-capTouched>1200)setCap(far.cap);
   $('cap').disabled=!(far.full&&far.allowed);$('capNote').textContent=far.full?'You have full access and can change this.':'Only your partner can change this.';
-  say(!far.toy?'Their toy is not connected yet.':!far.allowed?'Your partner pressed STOP. They can let you back in.':far.running?'Running on their toy':far.full?'You have full access.':'You have control.');
+  if(far.toy)hadToy=true;
+  say(!far.toy?(hadToy?'Their toy disconnected. If it is still running, they can use its own button.':'Their toy is not connected yet.'):!far.allowed?(far.full?'Your partner pressed STOP. They can let you back in.':'Waiting for your partner to let you in.'):far.running?'Running on their toy':far.full?'You have full access.':'You have control.');
   $('start').textContent=far.running?'Restart':'Start';
   if(!far.allowed&&game)endGame('Stopped');
 }
@@ -587,7 +599,7 @@ $('share').onclick=async()=>{if(!navigator.share)return copyLink(note);try{await
 $('copy').onclick=()=>copyLink(note);
 $('copyHer').onclick=()=>copyLink(t=>{$('copyHer').textContent=t});
 $('getApp').onclick=()=>{location.href='https://apps.apple.com/app/id1492822055'};
-$('fresh').onclick=()=>{if(confirm('The old link will stop working. Make a new one?')){beRemote();note('New link ready. Send it to your partner.')}};
+$('fresh').onclick=()=>{if(confirm('The link your partner has now will stop connecting to you. Make a new one?')){beRemote();note('New link ready. Send it to your partner.')}};
 $('beRemote').onclick=()=>beRemote();
 $('solo').onclick=()=>{role='local';$('home').hidden=true;say(navigator.bluetooth?READY:'This browser has no Bluetooth. Press Start to preview patterns.')};
 setInterval(()=>{
@@ -600,7 +612,7 @@ setInterval(()=>{
   }
   if(role==='host'){
     tell({t:'state',cap:S.cap,out,running,allowed,full,toy:!!tx,testing:!!testing,felt,ask:!$('ask').hidden,wrote});
-    if(running&&allowed&&quiet>3000){halt();say('Partner’s connection dropped, so the toy was stopped.',true)}
+    if(running&&allowed&&quiet>2600){halt();say('Partner’s connection dropped, so the toy was stopped.',true)}
   }
   showLink();chatTick();
 },300);
@@ -610,18 +622,18 @@ const isOn=()=>role==='remote'?!!(far&&far.running):running;
 let liveT=0;
 function change(o,play){                             // every control goes through here
   Object.assign(S,o);showSettings();
-  if(play&&!isOn()){if(role==='remote')tell({t:'start',s:settings()});else start()}
+  if(play&&!isOn()){if(role==='remote'){const b=blocked();if(b)toast(b);tell({t:'start',s:settings()})}else start()}
   else if(role==='remote')tell({t:'set',s:settings()});
 }
 function live(level,buzz){
   S.mode='live';S.level=level;S.buzz=buzz;showDirect();const n=performance.now();
   if(role==='remote'){if(n-liveT>60||level===0){liveT=n;tell({t:'set',s:{mode:'live',level,buzz}})}}
 }
-function stopAll(){endGame();inputsOff();if(role==='remote')tell({t:'stop'});else{if(role==='host')setAllowed(false);halt()}}
+function stopAll(){stops++;endGame();inputsOff();if(role==='remote')tell({t:'stop'});else{if(role==='host')setAllowed(false);halt()}}
 $('stop').addEventListener('pointerdown',stopAll);$('stop').onclick=stopAll;
 /* Start and STOP always answer on screen */
 let asked='',askedAt=0;
-const blocked=()=>!(conn&&conn.open&&far)?'Not linked to your partner yet.':!far.toy?'Their toy isn’t connected yet.':!far.allowed?'Your partner pressed STOP. Only they can let you back in.':'';
+const blocked=()=>!(conn&&conn.open&&far)?'Not linked to your partner yet.':!far.toy?'Their toy isn’t connected yet.':!far.allowed?(far.full?'Your partner pressed STOP. Only they can let you back in.':'Your partner has to let you in first.'):'';
 function answer(k){asked=k;askedAt=performance.now()}
 function checkAnswer(){
   if(!asked)return;const age=performance.now()-askedAt,fresh=heard-askedAt>400;
@@ -635,7 +647,7 @@ $('start').onclick=()=>{
 $('stop').addEventListener('click',()=>{
   if(role!=='remote')toast('Stopped');
   else if(!(conn&&conn.open))toast('Not linked, so nothing is running from here.');
-  else answer('stop')});
+  else{toast('Stopping…');answer('stop')}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(role==='remote'){endGame();inputsOff();tell({t:'stop'})}else if(running||testing)halt()}});
 addEventListener('pagehide',()=>{if(role==='remote')tell({t:'stop'});else if(running||testing)halt()});
 
@@ -651,7 +663,7 @@ for(const k in DIALS){const d=document.createElement('div');d.innerHTML=`<label 
 for(const k of['power','loopSec',...Object.keys(DIALS)])$(k).oninput=()=>change({[k]:+$(k).value});
 $('cap').oninput=()=>{capTouched=performance.now();setCap($('cap').value);if(role==='remote')tell({t:'cap',v:S.cap});else ownCap=S.cap};
 function openTab(k){
-  if(k!==tab){inputsOff();if(k!=='voice'&&k!=='games'&&k!=='scenes')endGame();if(S.mode==='live'&&k!=='voice')live(0,0)}
+  if(k!==tab){inputsOff();if(!game)endGame();if(S.mode==='live'&&k!=='voice'&&!(k==='scenes'&&tab==='direct'))live(0,0)}   // a game or scene keeps playing; Direct stays on so Scenes can add it
   if(k!==tab)document.querySelector('main').scrollTop=0;
   tab=k;refresh();drawInk();
 }
@@ -688,7 +700,7 @@ function drawInk(){const[x,w,h]=fit(ink);if(!w)return;const L=S.mode==='loop'&&S
   if(!L.some(v=>v)){x.fillStyle='#b9aac6';x.font='17px system-ui';x.textAlign='center';x.fillText('Draw a line with your finger',w/2,h/2)}}
 function inkAt(e){const b=ink.getBoundingClientRect(),i=Math.round(clamp((e.clientX-b.left)/b.width)*63),v=Math.round((1-clamp((e.clientY-b.top)/b.height))*100);
   if(li<0)li=i;const a=pts[li],n=Math.abs(i-li);for(let k=0;k<=n;k++)pts[li+Math.sign(i-li)*k]=n?a+(v-a)*k/n:v;li=i;if(S.mode==='loop')S.loop=pts.slice();drawInk()}
-ink.onpointerdown=e=>{try{ink.setPointerCapture(e.pointerId)}catch(_){}if(S.mode==='loop'&&S.loop.length!==64)S.loop=pts.slice();inkOn=true;li=-1;const b=ink.getBoundingClientRect();li=Math.round(clamp((e.clientX-b.left)/b.width)*63);pts[li]=Math.round((1-clamp((e.clientY-b.top)/b.height))*100);inkAt(e)};
+ink.onpointerdown=e=>{try{ink.setPointerCapture(e.pointerId)}catch(_){}if(S.mode==='loop'&&S.loop.length>1&&S.loop.length!==64){const L=S.loop;pts=Array.from({length:64},(_,i)=>L[Math.round(i/63*(L.length-1))]);S.loop=pts.slice()}inkOn=true;li=-1;const b=ink.getBoundingClientRect();li=Math.round(clamp((e.clientX-b.left)/b.width)*63);pts[li]=Math.round((1-clamp((e.clientY-b.top)/b.height))*100);inkAt(e)};
 ink.onpointermove=e=>{if(inkOn)inkAt(e)};ink.onpointerup=ink.onpointercancel=()=>{inkOn=false};
 $('inkPlay').onclick=()=>{endGame();change({mode:'loop',loop:S.mode==='loop'&&S.loop.length?S.loop:pts.slice()},true);drawInk()};
 $('inkClear').onclick=()=>{pts=new Array(64).fill(0);if(S.mode==='loop')change({loop:pts.slice()});drawInk()};
@@ -697,11 +709,11 @@ function showMine(){$('mine').textContent='';mine.forEach((m,i)=>{const b=docume
 $('inkSave').onclick=()=>{mine.push({l:(S.mode==='loop'&&S.loop.length?S.loop:pts).slice(),s:S.loopSec});mine=mine.slice(-9);store.set('mine',JSON.stringify(mine));showMine();toast('Saved')};showMine();
 
 /* Sound */
-let ac=null,an=null,stream=null,soundOn=false,songSrc=null,sl=0;
+let ac=null,an=null,stream=null,soundOn=false,songSrc=null,sl=0,gen=0;   // gen: STOP or a tab change cancels anything still waiting for permission
 function audio(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=1024}ac.resume();}
 $('sens').oninput=()=>$('sensO').textContent=$('sens').value+'%';$('sens').oninput();
-$('mic').onclick=async()=>{const was=soundOn&&stream;inputsOff();if(was){live(0,0);return}
-  try{audio();stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});if(tab!=='sound'){inputsOff();return}
+$('mic').onclick=async()=>{const was=soundOn&&stream;inputsOff();if(was){live(0,0);return}const g=gen;
+  try{audio();const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});if(g!==gen||tab!=='sound'){st.getTracks().forEach(t=>t.stop());return}stream=st;
     ac.createMediaStreamSource(stream).connect(an);soundOn=true;$('mic').classList.add('on');endGame();live(0,0);change({},true);$('soundMsg').textContent='Listening. Make some noise.'}
   catch(e){$('soundMsg').textContent='The microphone isn’t available. Allow it for this page and try again.'}};
 $('song').onclick=()=>$('file').click();
@@ -715,8 +727,8 @@ let moveKind='',mv=0;
 function onMove(e){const a=e.accelerationIncludingGravity;if(!a||a.x===null)return;
   if(moveKind==='tilt')mv=clamp((Math.abs(a.y)/9.8-.08)*1.1);
   else{const m=Math.abs(Math.hypot(a.x,a.y,a.z)-9.8)/18;mv=Math.max(clamp(m),mv*.96)}}
-async function moveOn(k){const was=moveKind;inputsOff();if(was===k){live(0,0);return}
-  try{if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission&&await DeviceMotionEvent.requestPermission()!=='granted')throw 0;
+async function moveOn(k){const was=moveKind;inputsOff();if(was===k){live(0,0);return}const g=gen;
+  try{if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission&&await DeviceMotionEvent.requestPermission()!=='granted')throw 0;if(g!==gen)return;
     if(!window.DeviceMotionEvent)throw 0;moveKind=k;mv=0;addEventListener('devicemotion',onMove);$(k).classList.add('on');endGame();live(0,0);change({},true);$('motionMsg').textContent='Move your phone.'}
   catch(e){$('motionMsg').textContent='Motion isn’t available. Reload the page and allow motion access.'}}
 $('shake').onclick=()=>moveOn('shake');$('tilt').onclick=()=>moveOn('tilt');
@@ -729,12 +741,12 @@ function onWords(i,text){const w=text.toLowerCase().match(/[a-z]+/g)||[];if(i!==
 $('listen').onclick=()=>{if(sr){voiceOff();return}
   const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){$('heard').textContent='Not supported in this browser';return}
   const x=sr=new R();x.continuous=true;x.interimResults=true;x.lang='en-US';usedI=-1;
-  x.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)onWords(i,e.results[i][0].transcript)};
+  x.onresult=e=>{if(sr!==x)return;for(let i=e.resultIndex;i<e.results.length;i++)onWords(i,e.results[i][0].transcript)};
   x.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){voiceOff();$('heard').textContent='Allow the microphone and speech recognition'}};
   x.onend=()=>{if(sr===x){usedI=-1;setTimeout(()=>{if(sr===x)try{x.start()}catch(e){}},200)}};
   try{x.start();$('listen').textContent='Stop listening';$('listen').classList.add('on');$('heard').textContent='Listening'}catch(e){voiceOff()}};
 function voiceOff(){const x=sr;sr=null;if(x)try{x.stop()}catch(e){}$('listen').textContent='Start listening';$('listen').classList.remove('on')}
-function inputsOff(){
+function inputsOff(){gen++;
   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}soundOn=false;sl=0;if(!$('player').paused)$('player').pause();$('mic').classList.remove('on');$('song').classList.remove('on');
   if(moveKind){removeEventListener('devicemotion',onMove);moveKind=''}$('shake').classList.remove('on');$('tilt').classList.remove('on');
   if(rec)recOff();if(hold||spot){hold=false;spot=null;$('hold').classList.remove('on')}voiceOff();
@@ -745,11 +757,11 @@ let game=0,savedPower=100;
 const any=a=>a[Math.floor(Math.random()*a.length)];
 function endGame(msg){rampOff();letGo();if(game){clearTimeout(game);game=0;S.power=savedPower;showSettings()}$('gameMsg').textContent=msg||'Pick a game';$('sceneMsg').textContent=msg||''}
 function play(moves,again){
-  if(role==='remote'&&!(far&&far.allowed)){$('gameMsg').textContent=$('sceneMsg').textContent='Your partner has to let you in first';return}
+  if(role==='remote'&&blocked()){$('gameMsg').textContent=$('sceneMsg').textContent=blocked();toast(blocked());return}
   endGame();savedPower=S.power;let i=0,went=false;
   const next=()=>{
-    if(went&&!isOn()){endGame('Stopped');return}     // something stopped the toy, so don't start it again
-    if(again&&i>=moves.length)i=0;
+    if((went&&!isOn())||(role==='remote'&&blocked())){endGame('Stopped');return}     // something stopped the toy, so don't start it again
+    if((typeof again==='function'?again():again)&&i>=moves.length)i=0;
     if(i>=moves.length){endGame('Done. Play again?');if(role==='remote')tell({t:'stop'});else halt();return}
     const m=moves[i++];went=!!m.s;$('gameMsg').textContent=$('sceneMsg').textContent=m.msg;if(m.tell!==0&&role==='remote')tell({t:'note',x:m.her||m.msg});
     game=setTimeout(next,m.sec*1000);
@@ -788,7 +800,7 @@ for(const id of['burst','quiet']){const b=$(id);
 
 /* Rhythm: tap a beat, then loop it. Higher on the pad is stronger. */
 let taps=[];const tapPad=$('tapPad');
-const tapText=()=>$('tapMsg').textContent=taps.length?taps.length+(taps.length===1?' tap':' taps'):'Tap a beat. Higher is stronger.';
+const tapText=()=>$('tapMsg').textContent=taps.length?taps.length+(taps.length===1?' tap':' taps'):'Tap a beat. Higher is stronger. Your last tap closes the loop.';
 tapPad.onpointerdown=e=>{try{tapPad.setPointerCapture(e.pointerId)}catch(_){}if(S.mode!=='live')taps=[];endGame();const b=tapPad.getBoundingClientRect(),v=Math.round(30+70*(1-clamp((e.clientY-b.top)/b.height))),n=performance.now();
   taps=taps.filter(x=>n-x.a<30000);taps.push({a:n,b:0,v});tapPad.classList.add('on');live(v,0);if(!isOn())change({},true);tapText()};
 tapPad.onpointerup=tapPad.onpointercancel=()=>{const t=taps[taps.length-1];if(t&&!t.b)t.b=performance.now();tapPad.classList.remove('on');if(S.mode==='live')live(0,0)};
@@ -805,18 +817,19 @@ let scene=[],scenes=[],repeat=false;try{const a=JSON.parse(store.get('scene')||'
 const nameOf=()=>S.mode==='preset'?PRESETS[S.preset]:S.mode==='tease'?TEASES[S.tease][0]:S.mode==='layers'?SA[S.shapeA]+' + '+SB[S.shapeB]:S.mode==='loop'?'My loop':'Steady '+Math.round(S.level)+'%';
 function showScene(){
   store.set('scene',JSON.stringify(scene));store.set('scenes',JSON.stringify(scenes));$('steps').textContent='';$('savedScenes').textContent='';
-  scene.forEach((x,i)=>{const b=document.createElement('button'),s=document.createElement('small');b.textContent=(i+1)+'. '+x.n;s.textContent=x.sec+' s at '+Math.round(x.s.power)+'% power. Tap to remove';b.append(s);b.onclick=()=>{endGame();scene.splice(i,1);showScene()};$('steps').append(b)});
+  scene.forEach((x,i)=>{const b=document.createElement('button'),s=document.createElement('small');b.textContent=(i+1)+'. '+x.n;s.textContent=x.sec+' s at '+Math.round(x.s.power)+'% power. Tap to remove';b.append(s);b.onclick=()=>{cut();scene.splice(i,1);showScene()};$('steps').append(b)});
   scenes.forEach((x,i)=>{const b=document.createElement('button');b.textContent='Scene '+(i+1);b.onclick=()=>{scene=x.slice();showScene();playScene()};$('savedScenes').append(b)});
 }
 const toMoves=a=>a.map(x=>({msg:x.n+', '+x.sec+' s',sec:x.sec,s:x.s,tell:0}));
-function playScene(){if(!scene.length){toast('Add a step first.');return}play(toMoves(scene),repeat)}
+function playScene(){if(!scene.length){toast('Add a step first.');return}play(toMoves(scene),()=>repeat)}
+function cut(){if(game){endGame('Stopped');quit()}}   // changing a scene while it plays stops it
 $('stepSec').oninput=()=>$('stepSecO').textContent=$('stepSec').value+' s';$('stepSec').oninput();
 $('addStep').onclick=()=>{if(scene.length>=20){toast('A scene holds 20 steps.');return}scene.push({n:nameOf(),sec:+$('stepSec').value,s:settings()});showScene()};
 $('playScene').onclick=playScene;
-$('repeat').onclick=()=>{repeat=!repeat;$('repeat').classList.toggle('on',repeat);$('repeat').setAttribute('aria-pressed',repeat);if(game)endGame()};
+$('repeat').onclick=()=>{repeat=!repeat;$('repeat').classList.toggle('on',repeat);$('repeat').setAttribute('aria-pressed',repeat);};
 $('shuffle').onclick=()=>{const a=[...ENUM.preset];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}play(a.map(k=>({msg:PRESETS[k],sec:+$('stepSec').value,s:{mode:'preset',preset:k},tell:0})),true)};
 $('saveScene').onclick=()=>{if(!scene.length){toast('Add a step first.');return}scenes.push(scene.slice());scenes=scenes.slice(-6);showScene();toast('Saved')};
-$('clearScene').onclick=()=>{endGame();scene=[];showScene()};
+$('clearScene').onclick=()=>{cut();scene=[];showScene()};
 
 /* Timer: counts down only while the toy is running */
 let left=0;
@@ -832,7 +845,7 @@ function test(){
   testing=setTimeout(()=>{halt();$('askQ').textContent='Did the toy buzz?';$('ask').hidden=false;$('askBtns').hidden=false;$('copyInfo').hidden=true},1500);showLink();
 }
 const details=()=>info+'. Method '+(way+1)+' of 4. Commands sent: '+wrote+'. Last problem: '+(lastErr||'none')+'. '+navigator.userAgent;
-$('test').onclick=()=>{if(role==='remote')tell({t:'test'});else{tries=0;way0=way;test()}};
+$('test').onclick=()=>{if(role==='remote'){if(S.cap<5){toast('Raise the maximum first.');return}tell({t:'test'})}else{tries=0;way0=way;test()}};
 $('feltYes').onclick=()=>{felt=true;store.set('way',way);$('ask').hidden=true;say('Toy confirmed. '+(role==='host'?hostText():''));showLink()};
 $('feltNo').onclick=()=>{
   felt=false;way=(way0+ ++tries)%4;
@@ -841,18 +854,21 @@ $('feltNo').onclick=()=>{
 $('copyInfo').onclick=async()=>{try{await navigator.clipboard.writeText(details());$('copyInfo').textContent='Copied'}catch(e){$('askQ').textContent=details()}};
 
 /* Who is connected to whom */
-let ping=0;
+let ping=0,expand=false;
 function pill(id,on,text){const e=$(id);e.classList.toggle('live',!!on);e.lastElementChild.textContent=text}
+$('links').onclick=()=>{expand=!expand;showLink()};
 function showLink(){
   const far1=role==='remote',up=!!(conn&&conn.open)&&performance.now()-heard<3000,f=far1?(up&&far)||{}:{toy:!!tx,running,testing:!!testing,out,felt,allowed};
   $('linkCard').hidden=role==='local'?!tx:!far1&&!navigator.bluetooth;$('links').hidden=role==='local';
   pill('lYou',!!(peer&&peer.open)||up,peer&&peer.open||up?'Online':'Connecting…');
   pill('lPartner',up,!up?'Not here yet':far1?(ping?ping+' ms away':'Linked'):allowed?'Has control':'Linked');
   pill('lToy',f.toy,!f.toy?(far1&&!up?'Unknown':'Not connected'):f.testing?'Testing':f.running?'Now at '+Math.round((+f.out||0)*100)+'%':f.felt?'Confirmed':'Connected');
-  $('test').hidden=far1?!(far&&up&&far.toy&&far.allowed&&!far.running):!tx||running;
+  const mini=!expand&&up&&!!f.toy&&!!f.allowed&&!!(f.felt||f.running)&&!f.testing&&$('ask').hidden;   // all good: shrink to one row, tap for more
+  $('linkCard').classList.toggle('mini',mini);document.body.classList.toggle('calm',far1&&mini);
+  $('test').hidden=mini||(far1?!(far&&up&&far.toy&&far.allowed&&!far.running):!tx||running);
   $('pair').hidden=role==='local'||up;$('pair').textContent='Not linked yet. Your link ends in '+code.slice(-4)+'. Your partner’s screen must show the same four characters.'+(far1?' If it doesn’t, send the link again.':' If it doesn’t, ask them to send the link again.');
   $('start').classList.toggle('on',isOn());checkAnswer();
-  $('test').disabled=!!f.testing;$('test').textContent=f.testing?'Buzzing…':far1&&f.ask?'Waiting for your partner’s answer':'Send a test buzz';
+  $('test').disabled=!!f.testing||(far1&&!!f.ask);$('test').textContent=f.testing?'Buzzing…':far1&&f.ask?'Waiting for your partner’s answer':'Send a test buzz';
 }
 
 /* Chat: stays on the two phones, nothing is saved */
@@ -867,7 +883,7 @@ function chatIn(m){
   tell({t:'got',n:+m.n||0});
   if(typeof m.id==='string'){const k=m.id.slice(0,12)+':'+(+m.n||0);if(seen.has(k))return;seen.add(k);if(seen.size>500)seen.delete(seen.values().next().value)}   // a repeat after a dropped link
   const x=m.x.slice(0,300);bubble(x,false);
-  if(role==='remote'){feed(x);if(!chatOpen){unread++;showChat()}}
+  if(role==='remote'){feed(x);if(!chatOpen){unread++;showChat();if(!$('feed').offsetHeight)toast(x.length>80?x.slice(0,80)+'…':x)}}
 }
 function feed(x){                                   // her latest messages, always on screen above the controls
   const f=$('feedMsgs'),s=document.createElement('span');if(f.querySelector('i'))f.textContent='';s.textContent=x;f.append(s);while(f.children.length>3)f.firstChild.remove();
@@ -876,22 +892,22 @@ function feed(x){                                   // her latest messages, alwa
 function sendChat(x){
   x=x.trim().slice(0,300);if(!x)return false;
   const d=bubble(x,true),s=document.createElement('small');const q={x,n:++chatN,s,code,at:0};pend.push(q);if(pend.length>50)pend.shift().s.textContent='Not sent';
-  d.append(s);if(linked()&&sentOn===conn)post(q);chatTick();$('msgs').scrollTop=$('msgs').scrollHeight;return true;
+  d.append(s);chatTick();$('msgs').scrollTop=$('msgs').scrollHeight;return true;
 }
 const linked=()=>!!(conn&&conn.open)&&performance.now()-heard<3000;
 function post(q){q.at=performance.now();tell({t:'chat',x:q.x,n:q.n,id:chatId})}
 function chatTick(){                                // unsent messages wait here and go out when the phones link
   pend=pend.filter(q=>q.code===code||(q.s.textContent='Not sent',false));
-  const up=linked();if(up&&sentOn!==conn){sentOn=conn;pend.forEach(post)}
+  const up=linked();if(up){const all=sentOn!==conn;sentOn=conn;for(const q of pend)if(all||!q.at)post(q)}
   for(const q of pend)q.s.textContent=!up?'Waiting. Sends when your phones link':performance.now()-q.at>5000?'Not received. Ask your partner to close and reopen the link':'Sending';
 }
 function showChat(){
-  $('chatBtn').hidden=$('feed').hidden=role!=='remote';$('chat').hidden=role==='remote'?!chatOpen:role!=='host'||!navigator.bluetooth;
+  $('chatBtn').hidden=$('feed').hidden=role!=='remote';document.body.classList.toggle('chatting',role==='remote'&&chatOpen);$('chat').hidden=role==='remote'?!chatOpen:role!=='host'||!navigator.bluetooth;
   $('chatBtn').textContent=chatOpen?'Close chat':unread?'Chat ('+unread+')':'Chat';$('chatBtn').classList.toggle('on',!chatOpen&&unread>0);$('chatBtn').setAttribute('aria-expanded',chatOpen);
   if(chipsFor!==role&&CHIPS[role]){chipsFor=role;$('chips').textContent='';for(const x of CHIPS[role]){const b=document.createElement('button');b.type='button';b.textContent=x;b.onclick=()=>sendChat(x);$('chips').append(b)}}
 }
 $('chatBtn').onclick=()=>{chatOpen=!chatOpen;unread=0;showChat();if(chatOpen){document.querySelector('main').scrollTop=0;$('msgs').scrollTop=$('msgs').scrollHeight}};
-$('feed').onclick=()=>{if(!chatOpen)$('chatBtn').click();document.querySelector('main').scrollTop=0};
+$('feed').onclick=()=>{if(!chatOpen)$('chatBtn').click();document.querySelector('main').scrollTop=0;$('chatText').focus()};
 $('chatForm').onsubmit=e=>{e.preventDefault();if(sendChat($('chatText').value))$('chatText').value=''};
 /* Keep STOP above the on-screen keyboard */
 const vv=window.visualViewport;
@@ -929,7 +945,7 @@ let last=performance.now(),recT=0;
 setInterval(()=>{
   const now=performance.now(),dt=Math.min(.25,(now-last)/1000);last=now;
   if(soundOn)readSound();if(moveKind){if(moveKind==='shake')mv*=.94;live(mv<.04?0:Math.round(mv*100),0)}
-  if(rec&&now-recT>155){recT=now;rec.push(S.mode==='live'?S.level:0);if(rec.length>=185)$('rec').click()}
+  if(rec&&now-recT>155){recT=now;if(rec.length||(S.mode==='live'&&S.level>0))rec.push(S.mode==='live'?S.level:0);if(rec.length>=185)$('rec').click()}
   if(running){if(now-wroteAt>1000&&!writing)sent=-1;set(step(dt))}        // repeat now and then in case one was dropped
   else if(zeros>0&&tx&&!testing&&!writing){zeros--;sent=-1;set(0)}         // say "off" more than once
   hist.push(role==='remote'?(far&&far.running?+far.out||0:0):running?out:0);hist.shift();draw();
