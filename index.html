@@ -227,9 +227,21 @@ section[data-tab=scenes] label{margin-top:12px}
 #chatForm{display:grid;grid-template-columns:1fr 80px;gap:8px}
 #chatText{width:100%;min-height:50px;border:1px solid var(--rim);border-radius:17px;background:#170b13;color:var(--cream);font:16px -apple-system,system-ui,sans-serif;padding:0 14px;-webkit-user-select:text;user-select:text}
 #chatText::placeholder{color:#c39aa6}
-.far #pad,.far #ink{height:clamp(224px,calc(100svh - 560px),360px)}
+.far #pad,.far #ink{height:clamp(224px,calc(100svh - 590px),360px)}
 .typing #tabs,.typing #powerBox,.typing #chips,.typing #linkCard,.typing #scopeCard,.typing header{display:none}
 .typing #msgs{height:120px}.typing #bar{padding-bottom:8px}.typing.her #go #stop{min-height:76px;font-size:30px}
+#feed{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;height:76px;margin-bottom:8px;padding:6px 14px;text-align:left;border-radius:20px;background:#3a1a29;border-color:#94505a}
+#feedMsgs{height:62px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font-weight:400}
+#feedMsgs>*{flex:none;font:14px/20px -apple-system,system-ui,sans-serif;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#feedMsgs>span:last-child{font-size:17px;line-height:21px;font-weight:600;color:var(--cream);white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+#feedMsgs>i{margin:auto 0;font-style:normal}
+#feed>b{font-size:14px;color:var(--rose)}
+#feed.new{animation:arrive 1.6s ease-out}
+@keyframes arrive{0%,45%{background:#a13a55;border-color:#ffd3aa}}
+@media(prefers-reduced-motion:reduce){#feed.new{animation:none;border-color:#ffd3aa}}
+.far #tabs{--cols:6}.far #tabs button{font-size:11px;letter-spacing:-.2px}
+.typing #feed{display:none}
+@media(max-height:740px){.far #scopeCard{display:none}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -332,6 +344,7 @@ section[data-tab=scenes] label{margin-top:12px}
 
 </main>
 <div id="bar">
+<button id="feed" type="button" aria-label="Your partner’s messages. Tap to reply." hidden><span id="feedMsgs" role="log"><i>Your partner’s messages show here.</i></span><b>Reply</b></button>
 <nav id="tabs" aria-label="Modes"></nav>
 <div id="powerBox"><label for="power">Power <output id="powerO"></output></label><input type="range" id="power" min="0" max="100" value="100"></div>
 <div id="go"><button id="start">Start</button><button id="stop">STOP</button></div></div>
@@ -557,7 +570,7 @@ function seek(){
     if(my!==seekId||conn)return;
     const n=conn=p.connect('ctl-'+code,{reliable:true});
     n.on('open',()=>{clearTimeout(timer);heard=performance.now();$('inviteCard').hidden=true;say('Partner found.')});
-    n.on('data',m=>{if(!m)return;heard=performance.now();if(m.t==='state'){far=m;showFar()}else if(m.t==='pong'){if(Number.isFinite(m.n))ping=Math.round(performance.now()-m.n)}else if(m.t==='chat'||m.t==='got')chatIn(m);else if(m.t==='say'&&REACT[m.i])toast('Partner: '+REACT[m.i])});
+    n.on('data',m=>{if(!m)return;heard=performance.now();if(m.t==='state'){far=m;showFar()}else if(m.t==='pong'){if(Number.isFinite(m.n))ping=Math.round(performance.now()-m.n)}else if(m.t==='chat'||m.t==='got')chatIn(m);else if(m.t==='say'&&REACT[m.i])feed(REACT[m.i])});
     n.on('close',()=>{if(my!==seekId)return;far=null;endGame();$('inviteCard').hidden=false;say('Partner disconnected. Looking for them again…',true);refresh();again(1500)});
   });
 }
@@ -589,7 +602,7 @@ setInterval(()=>{
     tell({t:'state',cap:S.cap,out,running,allowed,full,toy:!!tx,testing:!!testing,felt,ask:!$('ask').hidden,wrote});
     if(running&&allowed&&quiet>3000){halt();say('Partner’s connection dropped, so the toy was stopped.',true)}
   }
-  showLink();
+  showLink();chatTick();
 },300);
 
 /* ---------- Controls ---------- */
@@ -844,26 +857,41 @@ function showLink(){
 
 /* Chat: stays on the two phones, nothing is saved */
 const CHIPS={remote:['Good','Stay still','Breathe','Tell me when you’re close'],host:['More','Softer','Don’t stop','I’m close']};
-let chatN=0,unread=0,chatOpen=false,chipsFor='';
+let chatN=0,unread=0,chatOpen=false,chipsFor='',pend=[],sentOn=null;
+const chatId=makeCode(),seen=new Set();
 function bubble(x,me){const d=document.createElement('div'),s=document.createElement('span');d.className=me?'msg me':'msg';s.textContent=x;d.append(s);
   const m=$('msgs');if($('noMsgs'))$('noMsgs').remove();m.append(d);while(m.children.length>100)m.firstChild.remove();m.scrollTop=m.scrollHeight;return d}
 function chatIn(m){
-  if(m.t==='got'){const d=document.querySelector('.msg[data-n="'+(+m.n)+'"]');if(d)d.lastElementChild.textContent='Delivered';return}
+  if(m.t==='got'){const q=pend.find(q=>q.n===m.n);if(q){q.s.textContent='Delivered';pend=pend.filter(o=>o!==q)}return}
   if(typeof m.x!=='string'||!m.x.trim())return;
-  const x=m.x.slice(0,300);bubble(x,false);tell({t:'got',n:+m.n||0});
-  if(role==='remote'&&!chatOpen){unread++;toast(x.length>80?x.slice(0,80)+'…':x);showChat()}
+  tell({t:'got',n:+m.n||0});
+  if(typeof m.id==='string'){const k=m.id.slice(0,12)+':'+(+m.n||0);if(seen.has(k))return;seen.add(k);if(seen.size>500)seen.delete(seen.values().next().value)}   // a repeat after a dropped link
+  const x=m.x.slice(0,300);bubble(x,false);
+  if(role==='remote'){feed(x);if(!chatOpen){unread++;showChat()}}
+}
+function feed(x){                                   // her latest messages, always on screen above the controls
+  const f=$('feedMsgs'),s=document.createElement('span');if(f.querySelector('i'))f.textContent='';s.textContent=x;f.append(s);while(f.children.length>3)f.firstChild.remove();
+  $('feed').classList.remove('new');void $('feed').offsetWidth;$('feed').classList.add('new');
 }
 function sendChat(x){
   x=x.trim().slice(0,300);if(!x)return false;
-  if(!(conn&&conn.open)){toast('Your partner isn’t connected yet.');return false}
-  const d=bubble(x,true),s=document.createElement('small');d.dataset.n=++chatN;s.textContent='Sending';d.append(s);$('msgs').scrollTop=$('msgs').scrollHeight;tell({t:'chat',x,n:chatN});return true;
+  const d=bubble(x,true),s=document.createElement('small');const q={x,n:++chatN,s,code,at:0};pend.push(q);if(pend.length>50)pend.shift().s.textContent='Not sent';
+  d.append(s);if(linked()&&sentOn===conn)post(q);chatTick();$('msgs').scrollTop=$('msgs').scrollHeight;return true;
+}
+const linked=()=>!!(conn&&conn.open)&&performance.now()-heard<3000;
+function post(q){q.at=performance.now();tell({t:'chat',x:q.x,n:q.n,id:chatId})}
+function chatTick(){                                // unsent messages wait here and go out when the phones link
+  pend=pend.filter(q=>q.code===code||(q.s.textContent='Not sent',false));
+  const up=linked();if(up&&sentOn!==conn){sentOn=conn;pend.forEach(post)}
+  for(const q of pend)q.s.textContent=!up?'Waiting. Sends when your phones link':performance.now()-q.at>5000?'Not received. Ask your partner to close and reopen the link':'Sending';
 }
 function showChat(){
-  $('chatBtn').hidden=role!=='remote';$('chat').hidden=role==='remote'?!chatOpen:role!=='host'||!navigator.bluetooth;
+  $('chatBtn').hidden=$('feed').hidden=role!=='remote';$('chat').hidden=role==='remote'?!chatOpen:role!=='host'||!navigator.bluetooth;
   $('chatBtn').textContent=chatOpen?'Close chat':unread?'Chat ('+unread+')':'Chat';$('chatBtn').classList.toggle('on',!chatOpen&&unread>0);$('chatBtn').setAttribute('aria-expanded',chatOpen);
   if(chipsFor!==role&&CHIPS[role]){chipsFor=role;$('chips').textContent='';for(const x of CHIPS[role]){const b=document.createElement('button');b.type='button';b.textContent=x;b.onclick=()=>sendChat(x);$('chips').append(b)}}
 }
 $('chatBtn').onclick=()=>{chatOpen=!chatOpen;unread=0;showChat();if(chatOpen){document.querySelector('main').scrollTop=0;$('msgs').scrollTop=$('msgs').scrollHeight}};
+$('feed').onclick=()=>{if(!chatOpen)$('chatBtn').click();document.querySelector('main').scrollTop=0};
 $('chatForm').onsubmit=e=>{e.preventDefault();if(sendChat($('chatText').value))$('chatText').value=''};
 /* Keep STOP above the on-screen keyboard */
 const vv=window.visualViewport;
