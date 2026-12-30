@@ -174,6 +174,37 @@ input:disabled{opacity:.6}
  #pad,#ink{height:clamp(224px,calc(100svh - 421px),285px)}
  #bar{padding-top:5px}
 }
+
+/* Direct, Rhythm, Scenes, timer and messages */
+#tabs [data-v=direct]{--symbol:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 3v18M7 8l5-5 5 5M5 21h14' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'/></svg>")}
+#tabs [data-v=rhythm]{--symbol:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 12h3M9 5v14M14 9v6M19 3v18' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'/></svg>")}
+#tabs [data-v=scenes]{--symbol:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 6h12M3 12h12M3 18h7M17 13l5 3.5-5 3.5z' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'/></svg>")}
+#presets [data-v=breath]{--symbol:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 24'><path d='M2 20C12 20 14 4 22 4H32C40 4 42 20 52 20H58' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'/></svg>")}
+#presets [data-v=bounce]{--symbol:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 24'><path d='M2 20Q11-14 20 20Q26-4 32 20Q37 4 42 20Q46 9 50 20H58' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'/></svg>")}
+#presets [data-v=siren]{--symbol:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 24'><path d='M2 18L12 5L22 18L32 5L42 18L52 5L58 13' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'/></svg>")}
+#presets [data-v=drum]{--symbol:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 24'><path d='M2 14V20M9 13V20M16 11V20M23 9V20M30 7V20M37 5V20M44 3V20M52 3V20' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'/></svg>")}
+#presets [data-v=stutter]{--symbol:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 24'><path d='M2 19H6V6H10V19H14V6H18V19H22V6H26V19H30V6H48V19H58' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'/></svg>")}
+#presets [data-v=swell]{--symbol:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 24'><path d='M2 20C10 20 11 9 17 9S24 18 28 18S34 3 41 3S50 20 58 20' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'/></svg>")}
+#tabs{--cols:4;gap:5px}
+#tabs button{flex-direction:column;gap:2px;font-size:12px;padding:4px 1px;min-height:50px}
+#tabs button:before{width:18px;height:18px}
+.holds button{min-height:84px;border-radius:22px;touch-action:none;-webkit-touch-callout:none}
+#burst{font:normal 22px/1.1 var(--serif);background:radial-gradient(ellipse at 50% -10%,#b84354,#64182e 70%,#481225);border-color:#ad5967}
+#quiet{font:normal 22px/1.1 var(--serif);background:radial-gradient(ellipse at 50% 110%,#472856,#1b0e21 75%)}
+.holds button.on{color:#fff3df;border-color:#ffd3aa;box-shadow:0 0 22px #ff6b5259,inset 0 0 18px #ff976a70}
+#burst small,#quiet small{color:var(--cream)}
+#tapPad{height:clamp(190px,34vh,320px);border-radius:28px;border-color:#ad5967;touch-action:none;-webkit-touch-callout:none;box-shadow:inset 0 0 30px #09020e88,0 0 24px #ea40501a;
+ background:radial-gradient(circle at 50% 50%,#f5667255 0 9%,transparent 10% 19%,#f5667226 20% 21%,transparent 22% 33%,#f566721a 34% 35%,transparent 36%),radial-gradient(ellipse at 50% -10%,#a72750,transparent 65%),radial-gradient(ellipse at 50% 115%,#472856,transparent 60%),#170d21}
+#tapPad.on{border-color:#ffd3aa;box-shadow:inset 0 0 60px #ff6f8b99,0 0 30px #ff57484d}
+section[data-tab=rhythm]>p,section[data-tab=scenes]>p,#whisperMsg{margin:10px 2px;min-height:20px}
+section[data-tab=scenes] label{margin-top:12px}
+#steps{margin:4px 0 11px}#steps:empty,#savedScenes:empty{display:none}#savedScenes{margin-top:8px}
+#steps button{text-align:left;padding:10px 15px}
+#dialGrid>:last-child:nth-child(odd){grid-column:1/-1}
+#noteBox{margin-top:10px}#quick button{font-weight:500}
+#whisperRow{display:grid;grid-template-columns:1fr 84px;gap:8px;margin-top:8px}
+#whisper{width:100%;min-height:50px;border:1px solid var(--rim);border-radius:17px;background:#170b13;color:var(--cream);font:16px -apple-system,system-ui,sans-serif;padding:0 14px;-webkit-user-select:text;user-select:text}
+#whisper::placeholder{color:#c39aa6}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -233,7 +264,36 @@ input:disabled{opacity:.6}
  <section class="card" data-tab="games"><div class="big" id="gameMsg" role="status">Pick a game</div>
   <div class="g2"><button data-g="dice">Dice<small>Random strength, pattern and time</small></button><button data-g="wheel">Wheel<small>Eight outcomes, one is nothing</small></button><button data-g="bomb">Time bomb<small>Quiet, then a surprise burst</small></button><button data-g="count">Countdown<small>One minute climb to the top</small></button></div>
  </section>
+ <section class="card" data-tab="direct">
+  <label for="level">Strength <output id="levelO"></output></label><input type="range" id="level" min="0" max="100" value="0">
+  <label for="buzz">Pulse <output id="buzzO"></output></label><input type="range" id="buzz" min="0" max="100" value="0">
+  <h2>Press and hold</h2>
+  <div class="g2 holds"><button id="burst">Burst<small>Full power until you let go</small></button><button id="quiet">Go quiet<small>Nothing until you let go</small></button></div>
+  <h2>Build and release</h2>
+  <div class="g4"><button id="build">Build</button><button id="freeze">Hold it</button><button id="drop">Drop</button><button id="fade">Fade out</button></div>
+ </section>
+ <section class="card" data-tab="rhythm">
+  <button id="tapPad" aria-label="Rhythm pad: tap a beat, higher is stronger"></button>
+  <p id="tapMsg" role="status"></p>
+  <div class="g2"><button id="tapLoop">Loop my rhythm</button><button id="tapClear">Start over</button></div>
+ </section>
+ <section class="card" data-tab="scenes">
+  <p>Pick something in another tab, then add it here. A scene plays its steps in order.</p>
+  <label for="stepSec">Step length <output id="stepSecO"></output></label><input type="range" id="stepSec" min="5" max="300" step="5" value="30">
+  <div class="g2"><button id="addStep">Add current</button><button id="playScene">Play scene</button><button id="repeat" aria-pressed="false">Repeat</button><button id="shuffle">Shuffle patterns</button></div>
+  <p id="sceneMsg" role="status"></p>
+  <div class="stack" id="steps"></div>
+  <div class="g2"><button id="saveScene">Save scene</button><button id="clearScene">Clear</button></div>
+  <div class="g3" id="savedScenes"></div>
+ </section>
  <div class="card" id="dials"><h2>Fine tuning</h2><div class="g2" style="column-gap:16px" id="dialGrid"></div></div>
+ <div class="card" id="extras">
+  <label for="timer">Stop after <output id="timerO"></output></label><input type="range" id="timer" min="0" max="60" value="0">
+  <div id="noteBox" hidden><h2>Message your partner’s screen</h2>
+   <div class="g2" id="quick"><button>Stay still</button><button>Breathe</button><button>Tell me when you’re close</button><button>Good</button></div>
+   <div id="whisperRow"><input type="text" id="whisper" maxlength="80" placeholder="Write your own" aria-label="Message" autocomplete="off"><button id="sendWhisper">Send</button></div>
+   <p id="whisperMsg" role="status"></p></div>
+ </div>
 </div>
 
 <div class="card" id="capCard"><label for="cap"><span id="capL">Maximum</span> <output id="capO"></output></label><input type="range" id="cap" min="0" max="100" value="40"><p id="capNote">Nothing goes above this.</p></div>
@@ -258,14 +318,14 @@ input:disabled{opacity:.6}
 const $=id=>document.getElementById(id);
 const SERVICE='0000ffa0-0000-1000-8000-00805f9b34fb', TX='0000ffa1-0000-1000-8000-00805f9b34fb';
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
-const PRESETS={wave:'Slow wave',heart:'Heartbeat',flutter:'Flutter',stairs:'Staircase',tide:'Tide',purr:'Purr',gallop:'Gallop',coaster:'Coaster',fire:'Fireworks',thunder:'Thunder',quake:'Earthquake',morse:'Secret code'};
+const PRESETS={wave:'Slow wave',heart:'Heartbeat',flutter:'Flutter',stairs:'Staircase',tide:'Tide',purr:'Purr',gallop:'Gallop',coaster:'Coaster',fire:'Fireworks',thunder:'Thunder',quake:'Earthquake',morse:'Secret code',breath:'Breathe',bounce:'Bounce',siren:'Siren',drum:'Drumroll',stutter:'Stutter',swell:'Double swell'};
 const TEASES={climb:['Climb','A little higher each round'],edge:['Edge','Builds to the top, then nothing'],almost:['Almost','Drops at a random moment'],burn:['Slow burn','Builds for ten minutes'],lights:['Red light, green light','Random stops and starts'],surprise:['Surprise','Changes by itself']};
 const SA={wave:'Wave',build:'Build',pulse:'Pulse',steady:'Steady'},SB={none:'None',wave:'Ripple',pulse:'Pulse',beat:'Heart'};
-const TABS={touch:'Touch',patterns:'Patterns',mix:'Mix',tease:'Tease',draw:'Draw',sound:'Sound',motion:'Motion',voice:'Voice',games:'Games'};
-const DIALS={speed:'Speed',depth:'Depth',sharp:'Sharpness',rand:'Randomness'};
-const S={mode:'preset',preset:'wave',tease:'climb',shapeA:'wave',shapeB:'pulse',cap:40,power:100,level:0,buzz:0,speed:40,depth:80,sharp:30,rand:15,loop:[],loopSec:6};
+const TABS={direct:'Direct',touch:'Touch',patterns:'Patterns',mix:'Mix',tease:'Tease',draw:'Draw',rhythm:'Rhythm',scenes:'Scenes',sound:'Sound',motion:'Motion',voice:'Voice',games:'Games'};
+const DIALS={speed:'Speed',depth:'Depth',sharp:'Sharpness',rand:'Randomness',floor:'Never below'};
+const S={mode:'preset',preset:'wave',tease:'climb',shapeA:'wave',shapeB:'pulse',cap:40,power:100,level:0,buzz:0,speed:40,depth:80,sharp:30,rand:15,floor:0,loop:[],loopSec:6};
 const ENUM={mode:['live','preset','layers','tease','loop'],preset:Object.keys(PRESETS),tease:Object.keys(TEASES),shapeA:Object.keys(SA),shapeB:Object.keys(SB)};
-const NUMS=['power','level','buzz','speed','depth','sharp','rand'];
+const NUMS=['power','level','buzz','speed','depth','sharp','rand','floor'];
 let running=false,device=null,retryPick=false,tx=null,sent=-1,wanted=0,writing=false,fails=0;
 function say(t,warn=false){$('status').textContent=t;$('status').classList.toggle('warn',warn)}
 let toastT=0;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,2200)}
@@ -340,7 +400,13 @@ const P={
   fire:(t,q)=>{const p=fr(t/8);return p<.5?.15+p*.5:p<.56?0:clamp(1-(p-.56)*2)*(.3+.7*shape('pulse',t*2.2,q))},
   thunder:t=>{const n=Math.floor(t/2.5),p=fr(t/2.5);return .2+.1*sin(t*1.7)+(hash(n)>.5?.75*Math.exp(-p*4):0)},
   quake:t=>{const n=t*2.4,i=Math.floor(n),f=n-i;return .25+.75*(hash(i)*(1-f)+hash(i+1)*f)},
-  morse:t=>{const n=Math.floor(t/.3);return hash(Math.floor(n/2)+7)>.45?1:(n%2&&hash(n)>.6?1:.05)}
+  morse:t=>{const n=Math.floor(t/.3);return hash(Math.floor(n/2)+7)>.45?1:(n%2&&hash(n)>.6?1:.05)},
+  breath:t=>{const p=fr(t/10);return p<.4?sin(p/.8):p<.55?1:p<.95?sin(.5+(p-.55)/.8):0},
+  bounce:t=>{let p=fr(t/6)*6,a=1,d=1.6;while(p>d&&d>.12){p-=d;d*=.72;a*=.84}return d>.12?a*(1-Math.pow(2*p/d-1,2)):0},
+  siren:(t,q)=>.25+.75*shape('wave',t/2.4+.25*sin(t/11),q*.4),
+  drum:(t,q)=>{const p=fr(t/6);return p<.75?(.2+.8*p/.75)*shape('pulse',t*(3+p),q):p<.85?1:0},
+  stutter:t=>{const p=fr(t/3);return p<.6?(Math.floor(p*20)%2?.05:.85):p<.9?1:.1},
+  swell:(t,q)=>{const p=fr(t/9);return clamp(.65*bump(p,.28,.12)+bump(p,.66,.15-q*.05))}
 };
 function step(dt){
   const sp=S.speed/100,dp=S.depth/100,q=S.sharp/100,r=S.rand/100,rate=.35+sp*1.2+sp*sp*2,mod=x=>1-dp*(1-x);
@@ -363,6 +429,7 @@ function step(dt){
       pa+=dt*sur.sa*rate;pb+=dt*sur.sb*rate;v=clamp(sur.base+.2)*(1-dp*sur.depth*(1-(shape('wave',pa,sur.sq*q)*(1-sur.mix)+shape('pulse',pb,q)*sur.mix)))}
   }
   if(!live)v*=1-r*.35*noise;
+  if(!live)v=S.floor/100+clamp(v)*(1-S.floor/100);
   env=Math.min(1,env+dt/(live?1:3));                 // soft start
   const goal=clamp(v)*env*S.power/100*S.cap/100;
   out=goal>out?Math.min(goal,out+dt*(live?4:3)):goal; // no sudden jumps upward
@@ -487,7 +554,7 @@ function change(o,play){                             // every control goes throu
   else if(role==='remote')tell({t:'set',s:settings()});
 }
 function live(level,buzz){
-  S.mode='live';S.level=level;S.buzz=buzz;const n=performance.now();
+  S.mode='live';S.level=level;S.buzz=buzz;showDirect();const n=performance.now();
   if(role==='remote'){if(n-liveT>60||level===0){liveT=n;tell({t:'set',s:{mode:'live',level,buzz}})}}
 }
 function stopAll(){endGame();inputsOff();if(role==='remote')tell({t:'stop'});else{if(role==='host')setAllowed(false);halt()}}
@@ -508,7 +575,7 @@ for(const k in DIALS){const d=document.createElement('div');d.innerHTML=`<label 
 for(const k of['power','loopSec',...Object.keys(DIALS)])$(k).oninput=()=>change({[k]:+$(k).value});
 $('cap').oninput=()=>{capTouched=performance.now();setCap($('cap').value);if(role==='remote')tell({t:'cap',v:S.cap});else ownCap=S.cap};
 function openTab(k){
-  if(k!==tab){inputsOff();if(k!=='voice'&&k!=='games')endGame();if(S.mode==='live'&&k!=='voice')live(0,0)}
+  if(k!==tab){inputsOff();if(k!=='voice'&&k!=='games'&&k!=='scenes')endGame();if(S.mode==='live'&&k!=='voice')live(0,0)}
   tab=k;refresh();drawInk();
 }
 function showSettings(){
@@ -599,13 +666,15 @@ function inputsOff(){
 /* Games: a list of moves played in order from the controlling phone */
 let game=0,savedPower=100;
 const any=a=>a[Math.floor(Math.random()*a.length)];
-function endGame(msg){if(game){clearTimeout(game);game=0;S.power=savedPower;showSettings()}$('gameMsg').textContent=msg||'Pick a game'}
-function play(moves){
-  if(role==='remote'&&!(far&&far.allowed)){$('gameMsg').textContent='Your partner has to let you in first';return}
-  endGame();savedPower=S.power;let i=0;
+function endGame(msg){rampOff();letGo();if(game){clearTimeout(game);game=0;S.power=savedPower;showSettings()}$('gameMsg').textContent=msg||'Pick a game';$('sceneMsg').textContent=msg||''}
+function play(moves,again){
+  if(role==='remote'&&!(far&&far.allowed)){$('gameMsg').textContent=$('sceneMsg').textContent='Your partner has to let you in first';return}
+  endGame();savedPower=S.power;let i=0,went=false;
   const next=()=>{
+    if(went&&!isOn()){endGame('Stopped');return}     // something stopped the toy, so don't start it again
+    if(again&&i>=moves.length)i=0;
     if(i>=moves.length){endGame('Done. Play again?');if(role==='remote')tell({t:'stop'});else halt();return}
-    const m=moves[i++];$('gameMsg').textContent=m.msg;if(m.tell!==0&&role==='remote')tell({t:'note',x:m.her||m.msg});
+    const m=moves[i++];went=!!m.s;$('gameMsg').textContent=$('sceneMsg').textContent=m.msg;if(m.tell!==0&&role==='remote')tell({t:'note',x:m.her||m.msg});
     game=setTimeout(next,m.sec*1000);
     if(m.s)change(m.s,true);else change({mode:'live',level:0,buzz:0});
   };next();
@@ -617,6 +686,73 @@ const GAMES={
   count(){const m=[];for(let i=6;i>0;i--)m.push({msg:`${i*10} seconds`,sec:10,s:{mode:'layers',shapeA:'steady',shapeB:'wave',power:Math.round((7-i)/6*100)}});return m}
 };
 for(const b of document.querySelectorAll('[data-g]'))b.onclick=()=>play(GAMES[b.dataset.g]());
+
+/* ---------- Direct, Rhythm, Scenes, timer and messages ---------- */
+const quit=()=>{if(role==='remote')tell({t:'stop'});else if(running)halt()};
+let ramp=0,held=null;
+function showDirect(){const L=S.mode==='live';$('level').value=L?S.level:0;$('levelO').textContent=L?Math.round(S.level)+'%':'Off';$('buzz').value=S.buzz;$('buzzO').textContent=S.buzz>5?Math.round(S.buzz)+'%':'Smooth'}
+function rampOff(){clearInterval(ramp);ramp=0;$('build').classList.remove('on');$('fade').classList.remove('on')}
+function rampTo(to,sec,id,done){
+  const lv=S.mode==='live'?S.level:to?10:Math.round(S.power*.6),was=isOn();endGame();let t=0;
+  live(lv,S.mode==='live'?S.buzz:0);if(!was)change({},true);$(id).classList.add('on');
+  ramp=setInterval(()=>{t+=.1;if(t>2&&!isOn()){rampOff();return}live(clamp(lv+(to-lv)*t/sec,0,100),S.buzz);if(t>=sec){rampOff();if(done)done()}},100);
+}
+function direct(){endGame();live(+$('level').value,+$('buzz').value);if(!isOn()&&S.level)change({},true)}
+$('level').oninput=$('buzz').oninput=direct;
+$('build').onclick=()=>{if(ramp)rampOff();else rampTo(100,30,'build')};
+$('freeze').onclick=rampOff;
+$('drop').onclick=()=>{endGame();live(0,0)};
+$('fade').onclick=()=>{if(isOn())rampTo(0,10,'fade',quit)};
+/* Press and hold: goes back to what was playing when released */
+function letGo(){const h=held;if(!h)return;held=null;$('burst').classList.remove('on');$('quiet').classList.remove('on');Object.assign(S,h.s);showSettings();showDirect();if(!h.was)quit();else if(role==='remote')tell({t:'set',s:settings()})}
+for(const id of['burst','quiet']){const b=$(id);
+  b.onpointerdown=e=>{try{b.setPointerCapture(e.pointerId)}catch(_){}endGame();held={s:settings(),was:isOn()};b.classList.add('on');change({mode:'live',level:id==='burst'?100:0,buzz:0,power:id==='burst'?100:S.power},id==='burst')};
+  b.onpointerup=b.onpointercancel=b.onlostpointercapture=letGo;b.oncontextmenu=e=>e.preventDefault()}
+
+/* Rhythm: tap a beat, then loop it. Higher on the pad is stronger. */
+let taps=[];const tapPad=$('tapPad');
+const tapText=()=>$('tapMsg').textContent=taps.length?taps.length+(taps.length===1?' tap':' taps'):'Tap a beat. Higher is stronger.';
+tapPad.onpointerdown=e=>{try{tapPad.setPointerCapture(e.pointerId)}catch(_){}if(S.mode!=='live')taps=[];endGame();const b=tapPad.getBoundingClientRect(),v=Math.round(30+70*(1-clamp((e.clientY-b.top)/b.height))),n=performance.now();
+  taps=taps.filter(x=>n-x.a<30000);taps.push({a:n,b:0,v});tapPad.classList.add('on');live(v,0);if(!isOn())change({},true);tapText()};
+tapPad.onpointerup=tapPad.onpointercancel=()=>{const t=taps[taps.length-1];if(t&&!t.b)t.b=performance.now();tapPad.classList.remove('on');if(S.mode==='live')live(0,0)};
+$('tapLoop').onclick=()=>{
+  if(taps.length<3){toast('Tap at least three beats first.');return}
+  const a=taps[0].a,len=Math.max(1000,taps[taps.length-1].a-a),n=Math.round(clamp(len/80,16,200)),L=new Array(n).fill(0);
+  for(const t of taps.slice(0,-1)){const i=Math.floor((t.a-a)/len*n),j=Math.max(i+1,Math.round(((t.b||t.a+120)-a)/len*n));for(let k=i;k<=j&&k<n;k++)L[k]=t.v}
+  L[n-1]=0;endGame();change({mode:'loop',loop:L,loopSec:clamp(len/1000,1,30)},true);$('tapMsg').textContent='Your rhythm is looping.'};
+$('tapClear').onclick=()=>{taps=[];tapText();if(S.mode==='live')live(0,0)};
+
+/* Scenes: a list of saved moments played in order */
+const okScene=a=>Array.isArray(a)&&a.every(x=>x&&x.s&&typeof x.s==='object'&&Number.isFinite(x.sec)&&typeof x.n==='string');
+let scene=[],scenes=[],repeat=false;try{const a=JSON.parse(store.get('scene')||'[]'),b=JSON.parse(store.get('scenes')||'[]');if(okScene(a))scene=a;if(Array.isArray(b))scenes=b.filter(okScene)}catch(e){}
+const nameOf=()=>S.mode==='preset'?PRESETS[S.preset]:S.mode==='tease'?TEASES[S.tease][0]:S.mode==='layers'?SA[S.shapeA]+' + '+SB[S.shapeB]:S.mode==='loop'?'My loop':'Steady '+Math.round(S.level)+'%';
+function showScene(){
+  store.set('scene',JSON.stringify(scene));store.set('scenes',JSON.stringify(scenes));$('steps').textContent='';$('savedScenes').textContent='';
+  scene.forEach((x,i)=>{const b=document.createElement('button'),s=document.createElement('small');b.textContent=(i+1)+'. '+x.n;s.textContent=x.sec+' s at '+Math.round(x.s.power)+'% power. Tap to remove';b.append(s);b.onclick=()=>{endGame();scene.splice(i,1);showScene()};$('steps').append(b)});
+  scenes.forEach((x,i)=>{const b=document.createElement('button');b.textContent='Scene '+(i+1);b.onclick=()=>{scene=x.slice();showScene();playScene()};$('savedScenes').append(b)});
+}
+const toMoves=a=>a.map(x=>({msg:x.n+', '+x.sec+' s',sec:x.sec,s:x.s,tell:0}));
+function playScene(){if(!scene.length){toast('Add a step first.');return}play(toMoves(scene),repeat)}
+$('stepSec').oninput=()=>$('stepSecO').textContent=$('stepSec').value+' s';$('stepSec').oninput();
+$('addStep').onclick=()=>{if(scene.length>=20){toast('A scene holds 20 steps.');return}scene.push({n:nameOf(),sec:+$('stepSec').value,s:settings()});showScene()};
+$('playScene').onclick=playScene;
+$('repeat').onclick=()=>{repeat=!repeat;$('repeat').classList.toggle('on',repeat);$('repeat').setAttribute('aria-pressed',repeat);if(game)endGame()};
+$('shuffle').onclick=()=>{const a=[...ENUM.preset];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}play(a.map(k=>({msg:PRESETS[k],sec:+$('stepSec').value,s:{mode:'preset',preset:k},tell:0})),true)};
+$('saveScene').onclick=()=>{if(!scene.length){toast('Add a step first.');return}scenes.push(scene.slice());scenes=scenes.slice(-6);showScene();toast('Saved')};
+$('clearScene').onclick=()=>{endGame();scene=[];showScene()};
+
+/* Timer: counts down only while the toy is running */
+let left=0;
+const showTimer=()=>$('timerO').textContent=left<=0?'Off':left>=60?Math.ceil(left/60)+' min left':Math.ceil(left)+' s left';
+$('timer').oninput=()=>{left=$('timer').value*60;showTimer()};
+setInterval(()=>{if(left>0&&role!=='host'&&isOn()){left--;showTimer();if(left<=0){$('timer').value=0;stopAll();toast('Timer finished')}}},1000);
+
+/* Messages to the partner's screen */
+function whisper(x){x=x.trim().slice(0,80);if(!x)return;if(!(conn&&conn.open&&far&&far.allowed)){toast('Your partner isn’t connected.');return}tell({t:'note',x});$('whisper').value='';$('whisperMsg').textContent='Sent: '+x}
+$('sendWhisper').onclick=()=>whisper($('whisper').value);
+$('whisper').onkeydown=e=>{if(e.key==='Enter'){whisper($('whisper').value);$('whisper').blur()}};
+for(const b of $('quick').children)b.onclick=()=>whisper(b.textContent);
+showScene();showDirect();showTimer();tapText();
 
 /* ---------- Screen ---------- */
 function refresh(){
@@ -632,6 +768,7 @@ function refresh(){
   for(const x of $('tabs').children){x.classList.toggle('on',x.dataset.v===tab);x.setAttribute('aria-pressed',x.dataset.v===tab)}
   for(const x of document.querySelectorAll('[data-tab]'))x.hidden=x.dataset.tab!==tab;
   $('dials').hidden=!['patterns','mix','tease','voice'].includes(tab);
+  $('noteBox').hidden=role!=='remote';showDirect();
   if(role==='remote'&&!far)$('cap').disabled=true;
   if(!h)drawPad();
 }
